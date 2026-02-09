@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
+using KnockOff;
 
 namespace Rocks.Analysis.IntegrationTests.AbstractClassGenericPropertyTestTypes;
 
@@ -14,17 +15,19 @@ public abstract class AbstractClassGenericPropertyGetAndInit<T>
 	public abstract T Data { get; init; }
 }
 
-internal static class AbstractClassGenericPropertyTests
+[KnockOff<AbstractClassGenericProperty<int>>]
+[KnockOff<AbstractClassGenericPropertyGetAndInit<int>>]
+internal static partial class AbstractClassGenericPropertyTests
 {
 	[Test]
 	public static void CreateUsingGenericType()
 	{
 		var returnValue = new List<string>();
-		using var context = new RockContext();
-		var expectations = context.Create<AbstractClassGenericPropertyCreateExpectations<int>>();
-		expectations.Setups.Values.Gets().ReturnValue(returnValue);
+		var stub = new Stubs.AbstractClassGenericProperty();
+		stub.Strict();
+		stub.Values.Get(returnValue);
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		var value = mock.Values;
 
 		Assert.That(value, Is.SameAs(returnValue));
@@ -34,11 +37,11 @@ internal static class AbstractClassGenericPropertyTests
 	public static void CreateUsingGenericTypeWithInit()
 	{
 		var returnValue = new List<string>();
-		using var context = new RockContext();
-		var expectations = context.Create<AbstractClassGenericPropertyGetAndInitCreateExpectations<int>>();
-		expectations.Setups.Values.Gets().ReturnValue(returnValue);
+		var stub = new Stubs.AbstractClassGenericPropertyGetAndInit();
+		stub.Strict();
+		stub.Values.Get(returnValue);
 
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		var value = mock.Values;
 
 		Assert.That(value, Is.SameAs(returnValue));
@@ -47,7 +50,8 @@ internal static class AbstractClassGenericPropertyTests
 	[Test]
 	public static void MakeUsingGenericType()
 	{
-		var mock = new AbstractClassGenericPropertyMakeExpectations<int>().Instance();
+		var stub = new Stubs.AbstractClassGenericProperty();
+		var mock = stub.Object;
 		var value = mock.Values;
 
 		Assert.That(value, Is.Default);
@@ -56,7 +60,8 @@ internal static class AbstractClassGenericPropertyTests
 	[Test]
 	public static void MakeUsingGenericTypeWithInit()
 	{
-		var mock = new AbstractClassGenericPropertyGetAndInitMakeExpectations<int>().Instance(null);
+		var stub = new Stubs.AbstractClassGenericPropertyGetAndInit();
+		var mock = stub.Object;
 		var value = mock.Values;
 
 		Assert.That(value, Is.Default);
@@ -66,11 +71,11 @@ internal static class AbstractClassGenericPropertyTests
 	public static void CreateUsingGenericTypeParameter()
 	{
 		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<AbstractClassGenericPropertyCreateExpectations<int>>();
-		expectations.Setups.Data.Gets().ReturnValue(returnValue);
+		var stub = new Stubs.AbstractClassGenericProperty();
+		stub.Strict();
+		stub.Data.Get(returnValue);
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		var value = mock.Data;
 
 		Assert.That(value, Is.EqualTo(returnValue));
@@ -80,11 +85,11 @@ internal static class AbstractClassGenericPropertyTests
 	public static void CreateUsingGenericTypeParameterWithInit()
 	{
 		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<AbstractClassGenericPropertyGetAndInitCreateExpectations<int>>();
-		expectations.Setups.Data.Gets().ReturnValue(returnValue);
+		var stub = new Stubs.AbstractClassGenericPropertyGetAndInit();
+		stub.Strict();
+		stub.Data.Get(returnValue);
 
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		var value = mock.Data;
 
 		Assert.That(value, Is.EqualTo(returnValue));
@@ -93,7 +98,8 @@ internal static class AbstractClassGenericPropertyTests
 	[Test]
 	public static void MakeUsingGenericTypeParameter()
 	{
-		var mock = new AbstractClassGenericPropertyMakeExpectations<int>().Instance();
+		var stub = new Stubs.AbstractClassGenericProperty();
+		var mock = stub.Object;
 		var value = mock.Data;
 
 		Assert.That(value, Is.Default);
@@ -102,7 +108,8 @@ internal static class AbstractClassGenericPropertyTests
 	[Test]
 	public static void MakeUsingGenericTypeParameterWithInit()
 	{
-		var mock = new AbstractClassGenericPropertyGetAndInitMakeExpectations<int>().Instance(null);
+		var stub = new Stubs.AbstractClassGenericPropertyGetAndInit();
+		var mock = stub.Object;
 		var value = mock.Data;
 
 		Assert.That(value, Is.Default);

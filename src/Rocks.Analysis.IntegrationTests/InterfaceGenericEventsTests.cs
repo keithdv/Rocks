@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.InterfaceGenericEventsTestTypes;
 
@@ -13,21 +14,24 @@ public interface IInterfaceGenericEvents<T>
 	event EventHandler<T> MyEvent;
 }
 
-internal static class InterfaceGenericEventsTests
+[KnockOff<IInterfaceGenericEvents<InterfaceEventArgs>>]
+internal static partial class InterfaceGenericEventsTests
 {
 	[Test]
 	public static void CreateUsingGenericType()
 	{
-		var returnValue = new List<string>();
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericEventsCreateExpectations<InterfaceEventArgs>>();
-		expectations.Setups.Foo().AddRaiseEvent(new("MyEvent", new InterfaceEventArgs()));
+		var stub = new Stubs.IInterfaceGenericEvents();
+		stub.Foo.Call(() =>
+		{
+			stub.MyEvent.Raise(stub, new InterfaceEventArgs());
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		IInterfaceGenericEvents<InterfaceEventArgs> mock = stub;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock.Foo();
 
 		Assert.That(wasEventRaised, Is.True);
+		stub.Verify();
 	}
 }

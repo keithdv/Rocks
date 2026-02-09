@@ -1,9 +1,11 @@
-﻿using NUnit.Framework;
+﻿using KnockOff;
+using NUnit.Framework;
 using System.Net;
 
 namespace Rocks.Analysis.IntegrationTests;
 
-internal static class HttpMessageHandlerTests
+[KnockOff<HttpMessageHandler>]
+internal static partial class HttpMessageHandlerTests
 {
 	[Test]
 	public static async Task CreateAsync()
@@ -13,14 +15,12 @@ internal static class HttpMessageHandlerTests
 			StatusCode = HttpStatusCode.OK,
 			Content = new StringContent("OK")
 		};
-		using var context = new RockContext();
-		var expectations = context.Create<HttpMessageHandlerCreateExpectations>();
+		var stub = new Stubs.HttpMessageHandler();
 #pragma warning disable CA2025 // Do not pass 'IDisposable' instances into unawaited tasks
-		expectations.Setups.SendAsync(Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
-			.ReturnValue(Task.FromResult(response));
+		stub.SendAsync.Return((request, ct) => Task.FromResult(response));
 #pragma warning restore CA2025 // Do not pass 'IDisposable' instances into unawaited tasks
 
-		using var mock = expectations.Instance();
+		using var mock = stub.Object;
 		using var client = new HttpClient(mock);
 		var getResponse = await client.GetAsync(new Uri("https://localhost.com")).ConfigureAwait(false);
 

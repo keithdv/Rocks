@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.InterfaceGenericIndexerTestTypes;
 
@@ -16,49 +17,28 @@ public interface IInterfaceGenericIndexerGetAndInit<T>
 	T this[string a] { get; init; }
 }
 
-internal static class InterfaceGenericIndexerTests
+[KnockOff<IInterfaceGenericIndexer<int>>]
+internal static partial class InterfaceGenericIndexerGetterTests
 {
 	[Test]
 	public static void CreateUsingGenericType()
 	{
 		var returnValue = new List<string>();
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericIndexerCreateExpectations<int>>();
-		expectations.Setups[4].Gets().ReturnValue(returnValue);
+		var stub = new Stubs.IInterfaceGenericIndexer();
+		stub.Indexer.OfInt32.Get((a) => returnValue).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceGenericIndexer<int> mock = stub;
 		var value = mock[4];
 
-		Assert.That(value, Is.SameAs(returnValue));
-	}
-
-	[Test]
-	public static void CreateUsingGenericTypeWithInit()
-	{
-		var returnValue = new List<string>();
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericIndexerGetAndInitCreateExpectations<int>>();
-		expectations.Setups[4].Gets().ReturnValue(returnValue);
-
-		var mock = expectations.Instance(null);
-		var value = mock[4];
-
+		stub.Verify();
 		Assert.That(value, Is.SameAs(returnValue));
 	}
 
 	[Test]
 	public static void MakeUsingGenericType()
 	{
-		var mock = new IInterfaceGenericIndexerMakeExpectations<int>().Instance();
-		var value = mock[4];
-
-		Assert.That(value, Is.Default);
-	}
-
-	[Test]
-	public static void MakeUsingGenericTypeWithInit()
-	{
-		var mock = new IInterfaceGenericIndexerGetAndInitMakeExpectations<int>().Instance(null);
+		var stub = new Stubs.IInterfaceGenericIndexer();
+		IInterfaceGenericIndexer<int> mock = stub;
 		var value = mock[4];
 
 		Assert.That(value, Is.Default);
@@ -68,43 +48,21 @@ internal static class InterfaceGenericIndexerTests
 	public static void CreateUsingGenericTypeParameter()
 	{
 		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericIndexerCreateExpectations<int>>();
-		expectations.Setups[4, 5].Gets().ReturnValue(returnValue);
+		var stub = new Stubs.IInterfaceGenericIndexer();
+		stub.Indexer.OfInt32_Int32.Get((args) => returnValue).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceGenericIndexer<int> mock = stub;
 		var value = mock[4, 5];
 
-		Assert.That(value, Is.EqualTo(returnValue));
-	}
-
-	[Test]
-	public static void CreateUsingGenericTypeParameterWithInit()
-	{
-		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericIndexerGetAndInitCreateExpectations<int>>();
-		expectations.Setups[4, 5].Gets().ReturnValue(returnValue);
-
-		var mock = expectations.Instance(null);
-		var value = mock[4, 5];
-
+		stub.Verify();
 		Assert.That(value, Is.EqualTo(returnValue));
 	}
 
 	[Test]
 	public static void MakeUsingGenericTypeParameter()
 	{
-		var mock = new IInterfaceGenericIndexerMakeExpectations<int>().Instance();
-		var value = mock[4, 5];
-
-		Assert.That(value, Is.Default);
-	}
-
-	[Test]
-	public static void MakeUsingGenericTypeParameterWithInit()
-	{
-		var mock = new IInterfaceGenericIndexerGetAndInitMakeExpectations<int>().Instance(null);
+		var stub = new Stubs.IInterfaceGenericIndexer();
+		IInterfaceGenericIndexer<int> mock = stub;
 		var value = mock[4, 5];
 
 		Assert.That(value, Is.Default);
@@ -114,43 +72,97 @@ internal static class InterfaceGenericIndexerTests
 	public static void CreateUsingGenericTypeParameterAsReturn()
 	{
 		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericIndexerCreateExpectations<int>>();
-		expectations.Setups["b"].Gets().ReturnValue(returnValue);
+		var stub = new Stubs.IInterfaceGenericIndexer();
+		stub.Indexer.OfString.Get((a) => returnValue).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceGenericIndexer<int> mock = stub;
 		var value = mock["b"];
 
-		Assert.That(value, Is.EqualTo(returnValue));
-	}
-
-	[Test]
-	public static void CreateUsingGenericTypeParameterAsReturnWithInit()
-	{
-		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericIndexerGetAndInitCreateExpectations<int>>();
-		expectations.Setups["b"].Gets().ReturnValue(returnValue);
-
-		var mock = expectations.Instance(null);
-		var value = mock["b"];
-
+		stub.Verify();
 		Assert.That(value, Is.EqualTo(returnValue));
 	}
 
 	[Test]
 	public static void MakeUsingGenericTypeParameterAsReturn()
 	{
-		var mock = new IInterfaceGenericIndexerMakeExpectations<int>().Instance();
+		var stub = new Stubs.IInterfaceGenericIndexer();
+		IInterfaceGenericIndexer<int> mock = stub;
 		var value = mock["b"];
+
+		Assert.That(value, Is.Default);
+	}
+}
+
+[KnockOff<IInterfaceGenericIndexerGetAndInit<int>>]
+internal static partial class InterfaceGenericIndexerGetAndInitTests
+{
+	[Test]
+	public static void CreateUsingGenericTypeWithInit()
+	{
+		var returnValue = new List<string>();
+		var stub = new Stubs.IInterfaceGenericIndexerGetAndInit();
+		stub.Indexer.OfInt32.Get((a) => returnValue).Verifiable();
+
+		IInterfaceGenericIndexerGetAndInit<int> mock = stub;
+		var value = mock[4];
+
+		stub.Verify();
+		Assert.That(value, Is.SameAs(returnValue));
+	}
+
+	[Test]
+	public static void MakeUsingGenericTypeWithInit()
+	{
+		var stub = new Stubs.IInterfaceGenericIndexerGetAndInit();
+		IInterfaceGenericIndexerGetAndInit<int> mock = stub;
+		var value = mock[4];
 
 		Assert.That(value, Is.Default);
 	}
 
 	[Test]
+	public static void CreateUsingGenericTypeParameterWithInit()
+	{
+		var returnValue = 3;
+		var stub = new Stubs.IInterfaceGenericIndexerGetAndInit();
+		stub.Indexer.OfInt32_Int32.Get((args) => returnValue).Verifiable();
+
+		IInterfaceGenericIndexerGetAndInit<int> mock = stub;
+		var value = mock[4, 5];
+
+		stub.Verify();
+		Assert.That(value, Is.EqualTo(returnValue));
+	}
+
+	[Test]
+	public static void MakeUsingGenericTypeParameterWithInit()
+	{
+		var stub = new Stubs.IInterfaceGenericIndexerGetAndInit();
+		IInterfaceGenericIndexerGetAndInit<int> mock = stub;
+		var value = mock[4, 5];
+
+		Assert.That(value, Is.Default);
+	}
+
+	[Test]
+	public static void CreateUsingGenericTypeParameterAsReturnWithInit()
+	{
+		var returnValue = 3;
+		var stub = new Stubs.IInterfaceGenericIndexerGetAndInit();
+		stub.Indexer.OfString.Get((a) => returnValue).Verifiable();
+
+		IInterfaceGenericIndexerGetAndInit<int> mock = stub;
+		var value = mock["b"];
+
+		stub.Verify();
+		Assert.That(value, Is.EqualTo(returnValue));
+	}
+
+	[Test]
 	public static void MakeUsingGenericTypeParameterAsReturnWithInit()
 	{
-		var mock = new IInterfaceGenericIndexerGetAndInitMakeExpectations<int>().Instance(null);
+		var stub = new Stubs.IInterfaceGenericIndexerGetAndInit();
+		IInterfaceGenericIndexerGetAndInit<int> mock = stub;
 		var value = mock["b"];
 
 		Assert.That(value, Is.Default);

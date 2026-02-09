@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.AbstractClassConstructorTestTypes;
 
@@ -17,16 +18,16 @@ internal abstract class AbstractClassConstructor
 	public string? StringData { get; }
 }
 
-public static class AbstractClassConstructorTests
+[KnockOff<AbstractClassConstructor>]
+internal static partial class AbstractClassConstructorTests
 {
 	[Test]
 	public static void CreateWithNoParametersAndPublicConstructor()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<AbstractClassConstructorCreateExpectations>();
-		expectations.Setups.NoParameters();
+		var stub = new Stubs.AbstractClassConstructor(3);
+		stub.NoParameters.Return(0);
 
-		var mock = expectations.Instance(3);
+		AbstractClassConstructor mock = stub.Object;
 		var value = mock.NoParameters();
 
 		using (Assert.EnterMultipleScope())
@@ -39,7 +40,9 @@ public static class AbstractClassConstructorTests
 	[Test]
 	public static void MakeWithNoParametersAndPublicConstructor()
 	{
-		var mock = new AbstractClassConstructorMakeExpectations().Instance(3);
+		var stub = new Stubs.AbstractClassConstructor(3);
+
+		AbstractClassConstructor mock = stub.Object;
 		var value = mock.NoParameters();
 
 		Assert.That(value, Is.Default);
@@ -48,11 +51,10 @@ public static class AbstractClassConstructorTests
 	[Test]
 	public static void CreateWithNoParametersAndProtectedConstructor()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<AbstractClassConstructorCreateExpectations>();
-		expectations.Setups.NoParameters();
+		var stub = new Stubs.AbstractClassConstructor("b");
+		stub.NoParameters.Return(0);
 
-		var mock = expectations.Instance("b");
+		AbstractClassConstructor mock = stub.Object;
 		var value = mock.NoParameters();
 
 		using (Assert.EnterMultipleScope())
@@ -65,7 +67,9 @@ public static class AbstractClassConstructorTests
 	[Test]
 	public static void MakeWithNoParametersAndProtectedConstructor()
 	{
-		var mock = new AbstractClassConstructorMakeExpectations().Instance("b");
+		var stub = new Stubs.AbstractClassConstructor("b");
+
+		AbstractClassConstructor mock = stub.Object;
 		var value = mock.NoParameters();
 
 		Assert.That(value, Is.Default);

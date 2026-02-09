@@ -1,5 +1,5 @@
-﻿using NUnit.Framework;
-using Rocks.Exceptions;
+using NUnit.Framework;
+using KnockOff;
 
 namespace Rocks.Analysis.IntegrationTests.InterfaceMethodVoidTestTypes;
 
@@ -10,23 +10,26 @@ public interface IInterfaceMethodVoid
 	void MultipleParameters(int a, string b);
 }
 
-internal static class InterfaceMethodVoidTests
+[KnockOff<IInterfaceMethodVoid>]
+internal static partial class InterfaceMethodVoidTests
 {
 	[Test]
 	public static void CreateWithNoParameters()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidCreateExpectations>();
-		expectations.Setups.NoParameters();
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.NoParameters.Call(() => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 		mock.NoParameters();
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeWithNoParameters()
 	{
-		var mock = new IInterfaceMethodVoidMakeExpectations().Instance();
+		var stub = new Stubs.IInterfaceMethodVoid();
+		IInterfaceMethodVoid mock = stub;
 
 		Assert.That(mock.NoParameters, Throws.Nothing);
 	}
@@ -34,25 +37,26 @@ internal static class InterfaceMethodVoidTests
 	[Test]
 	public static void CreateWithNoParametersMultipleCalls()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidCreateExpectations>();
-		expectations.Setups.NoParameters().ExpectedCallCount(2);
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.NoParameters.Call(() => { }).Verifiable(Called.Exactly(2));
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 		mock.NoParameters();
 		mock.NoParameters();
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void CreateWithNoParametersMultipleCallsNotMet()
 	{
-		var expectations = new IInterfaceMethodVoidCreateExpectations();
-		expectations.Setups.NoParameters().ExpectedCallCount(2);
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.NoParameters.Call(() => { }).Verifiable(Called.Exactly(2));
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 		mock.NoParameters();
 
-		Assert.That(expectations.Verify, Throws.TypeOf<VerificationException>());
+		Assert.That(stub.Verify, Throws.TypeOf<KnockOff.VerificationException>());
 	}
 
 	[Test]
@@ -60,52 +64,54 @@ internal static class InterfaceMethodVoidTests
 	{
 		var wasCallbackInvoked = false;
 
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidCreateExpectations>();
-		expectations.Setups.NoParameters().Callback(() => wasCallbackInvoked = true);
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.NoParameters.Call(() => wasCallbackInvoked = true).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 		mock.NoParameters();
 
+		stub.Verify();
 		Assert.That(wasCallbackInvoked, Is.True);
 	}
 
 	[Test]
 	public static void CreateWithNoParametersNoExpectationSet()
 	{
-		var expectations = new IInterfaceMethodVoidCreateExpectations();
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 
-		Assert.That(mock.NoParameters, Throws.TypeOf<ExpectationException>());
+		Assert.That(mock.NoParameters, Throws.TypeOf<StubException>());
 	}
 
 	[Test]
 	public static void CreateWithNoParametersExpectationsNotMet()
 	{
-		var expectations = new IInterfaceMethodVoidCreateExpectations();
-		expectations.Setups.NoParameters();
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.NoParameters.Call(() => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 
-		Assert.That(expectations.Verify, Throws.TypeOf<VerificationException>());
+		Assert.That(stub.Verify, Throws.TypeOf<KnockOff.VerificationException>());
 	}
 
 	[Test]
 	public static void CreateWithOneParameter()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidCreateExpectations>();
-		expectations.Setups.OneParameter(3);
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.OneParameter.When(3).Call((a) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 		mock.OneParameter(3);
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeWithOneParameter()
 	{
-		var mock = new IInterfaceMethodVoidMakeExpectations().Instance();
+		var stub = new Stubs.IInterfaceMethodVoid();
+		IInterfaceMethodVoid mock = stub;
 
 		Assert.That(() => mock.OneParameter(3), Throws.Nothing);
 	}
@@ -114,42 +120,44 @@ internal static class InterfaceMethodVoidTests
 	public static void CreateWithOneParameterWithCallback()
 	{
 		var aValue = 0;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidCreateExpectations>();
-		expectations.Setups.OneParameter(3).Callback(a => aValue = a);
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.OneParameter.When(3).Call(a => aValue = a).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 		mock.OneParameter(3);
 
+		stub.Verify();
 		Assert.That(aValue, Is.EqualTo(3));
 	}
 
 	[Test]
 	public static void CreateWithOneParameterArgExpectationNotMet()
 	{
-		var expectations = new IInterfaceMethodVoidCreateExpectations();
-		expectations.Setups.OneParameter(3);
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.OneParameter.When(3).Call((a) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 
-		Assert.That(() => mock.OneParameter(1), Throws.TypeOf<ExpectationException>());
+		Assert.That(() => mock.OneParameter(1), Throws.TypeOf<StubException>());
 	}
 
 	[Test]
 	public static void CreateWithMultipleParameters()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidCreateExpectations>();
-		expectations.Setups.MultipleParameters(3, "b");
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.MultipleParameters.When(3, "b").Call((a, b) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 		mock.MultipleParameters(3, "b");
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeWithMultipleParameters()
 	{
-		var mock = new IInterfaceMethodVoidMakeExpectations().Instance();
+		var stub = new Stubs.IInterfaceMethodVoid();
+		IInterfaceMethodVoid mock = stub;
 
 		Assert.That(() => mock.MultipleParameters(3, "b"), Throws.Nothing);
 	}
@@ -159,13 +167,13 @@ internal static class InterfaceMethodVoidTests
 	{
 		var aValue = 0;
 		var bValue = string.Empty;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidCreateExpectations>();
-		expectations.Setups.MultipleParameters(3, "b").Callback((a, b) => (aValue, bValue) = (a, b));
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.MultipleParameters.When(3, "b").Call((a, b) => (aValue, bValue) = (a, b)).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 		mock.MultipleParameters(3, "b");
 
+		stub.Verify();
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(aValue, Is.EqualTo(3));
@@ -176,11 +184,11 @@ internal static class InterfaceMethodVoidTests
 	[Test]
 	public static void CreateWithMultipleParametersArgExpectationNotMet()
 	{
-		var expectations = new IInterfaceMethodVoidCreateExpectations();
-		expectations.Setups.MultipleParameters(3, "b");
+		var stub = new Stubs.IInterfaceMethodVoid(strict: true);
+		stub.MultipleParameters.When(3, "b").Call((a, b) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceMethodVoid mock = stub;
 
-		Assert.That(() => mock.MultipleParameters(3, "a"), Throws.TypeOf<ExpectationException>());
+		Assert.That(() => mock.MultipleParameters(3, "a"), Throws.TypeOf<StubException>());
 	}
 }

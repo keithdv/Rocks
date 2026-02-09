@@ -1,43 +1,50 @@
-﻿using NUnit.Framework;
+﻿using KnockOff;
+using NUnit.Framework;
 using Rocks.Analysis.IntegrationTests.Referenced;
 
 namespace Rocks.Analysis.IntegrationTests.VisibilityTestTypes;
 
-internal static class VisibilityTests
+[KnockOff<IDoInternalStuff>]
+[KnockOff<IDoPublicStuff>]
+internal static partial class VisibilityTests
 {
 	[Test]
 	public static void CreateUsingInternalStuff()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IDoInternalStuffCreateExpectations>();
-		expectations.Setups.Perform(Arg.Any<InternalDataStuff>());
+		var stub = new Stubs.IDoInternalStuff();
+		stub.Strict = true;
+		stub.Perform.Call((InternalDataStuff data) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IDoInternalStuff mock = stub;
 		mock.Perform(new());
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void CreateUsingPublicStuff()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IDoPublicStuffCreateExpectations>();
-		expectations.Setups.Perform(Arg.Any<PublicDataStuff>());
+		var stub = new Stubs.IDoPublicStuff();
+		stub.Strict = true;
+		stub.Perform.Call((PublicDataStuff data) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IDoPublicStuff mock = stub;
 		mock.Perform(new());
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeUsingInternalStuff()
 	{
-		var mock = new IDoInternalStuffMakeExpectations().Instance();
+		IDoInternalStuff mock = new Stubs.IDoInternalStuff();
 		mock.Perform(new());
 	}
 
 	[Test]
 	public static void MakeUsingPublicStuff()
 	{
-		var mock = new IDoPublicStuffMakeExpectations().Instance();
+		IDoPublicStuff mock = new Stubs.IDoPublicStuff();
 		mock.Perform(new());
 	}
 }

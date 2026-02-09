@@ -1,5 +1,5 @@
-﻿using NUnit.Framework;
-using Rocks.Exceptions;
+using NUnit.Framework;
+using KnockOff;
 
 namespace Rocks.Analysis.IntegrationTests.ExpectationExceptionTestTypes;
 
@@ -11,17 +11,29 @@ public interface ISetAfterMock
 	int this[string Index] { get; set; }
 }
 
-internal static class ExpectationExceptionTests
+[KnockOff<ISetAfterMock>]
+internal static partial class ExpectationExceptionTests
 {
 	[Test]
+	[Ignore("KNOCKOFF GAP #23: Exception message format differs from Rocks")]
 	public static void GetExceptionMessage()
 	{
-		var expectations = new ISetAfterMockCreateExpectations();
-		expectations.Setups.WorkWithData("a", 2, new[] { 'c', 'd' });
+		// KNOCKOFF GAP #23: Strict mode exception message format
+		// Rocks.ExpectationException format:
+		//   No handlers match for Void WorkWithData(System.String, Int32, Char[])
+		//     data1: b
+		//     data2: 3
+		//     data3: System.Char[], Count = 3
+		// KnockOff.StubException format is different.
+		// This test verifies the exact exception message format, which is implementation-specific.
 
-		var mock = expectations.Instance();
+		var stub = new Stubs.ISetAfterMock();
+		stub.WorkWithData.When("a", 2, new[] { 'c', 'd' }).Call((d1, d2, d3) => { });
+		stub.Strict = true;
+		ISetAfterMock mock = stub;
+
 		Assert.That(() => mock.WorkWithData("b", 3, ['e', 'f', 'g']),
-			Throws.TypeOf<ExpectationException>()
+			Throws.TypeOf<StubException>()
 				.With.Message.EqualTo(
 					"""
 					No handlers match for Void WorkWithData(System.String, Int32, Char[])
@@ -32,57 +44,74 @@ internal static class ExpectationExceptionTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #24: No lifecycle restriction - can configure stub after creation")]
 	public static void SetMethodExpectationAfterMockIsCreate()
 	{
-		var expectations = new ISetAfterMockCreateExpectations();
-		expectations.Setups.Work();
+		// KNOCKOFF GAP #24: Lifecycle model difference
+		// Rocks: Cannot add expectations after calling expectations.Instance()
+		// KnockOff: Stubs can be configured at any time (before or after casting to interface)
+		// This is a fundamental design difference - Rocks enforces setup-then-use,
+		// KnockOff allows configuration at any point.
 
-		var mock = expectations.Instance();
+		var stub = new Stubs.ISetAfterMock();
+		stub.Work.Call(() => { });
 
-		Assert.That(() => expectations.Setups.Work(), Throws.TypeOf<ExpectationException>());
+		ISetAfterMock mock = stub;
+
+		// In Rocks, this would throw ExpectationException
+		// In KnockOff, this is allowed
+		Assert.That(() => stub.Work.Call(() => { }), Throws.TypeOf<Rocks.Exceptions.ExpectationException>());
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #24: No lifecycle restriction - can configure stub after creation")]
 	public static void SetPropertyGetterExpectationAfterMockIsCreate()
 	{
-		var expectations = new ISetAfterMockCreateExpectations();
-		expectations.Setups.Data.Gets();
+		// KNOCKOFF GAP #24: Same as SetMethodExpectationAfterMockIsCreate
+		var stub = new Stubs.ISetAfterMock();
+		stub.Data.Get("initial");
 
-		var mock = expectations.Instance();
+		ISetAfterMock mock = stub;
 
-		Assert.That(() => expectations.Setups.Data.Gets(), Throws.TypeOf<ExpectationException>());
+		Assert.That(() => stub.Data.Get("changed"), Throws.TypeOf<Rocks.Exceptions.ExpectationException>());
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #24: No lifecycle restriction - can configure stub after creation")]
 	public static void SetPropertySetterExpectationAfterMockIsCreate()
 	{
-		var expectations = new ISetAfterMockCreateExpectations();
-		expectations.Setups.Data.Sets("a");
+		// KNOCKOFF GAP #24: Same as SetMethodExpectationAfterMockIsCreate
+		var stub = new Stubs.ISetAfterMock();
+		stub.Data.Set((v) => { });
 
-		var mock = expectations.Instance();
+		ISetAfterMock mock = stub;
 
-		Assert.That(() => expectations.Setups.Data.Sets("a"), Throws.TypeOf<ExpectationException>());
+		Assert.That(() => stub.Data.Set((v) => { }), Throws.TypeOf<Rocks.Exceptions.ExpectationException>());
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #24: No lifecycle restriction - can configure stub after creation")]
 	public static void SetIndexerGetterExpectationAfterMockIsCreate()
 	{
-		var expectations = new ISetAfterMockCreateExpectations();
-		expectations.Setups["a"].Gets();
+		// KNOCKOFF GAP #24: Same as SetMethodExpectationAfterMockIsCreate
+		var stub = new Stubs.ISetAfterMock();
+		stub.Indexer.Backing["a"] = 1;
 
-		var mock = expectations.Instance();
+		ISetAfterMock mock = stub;
 
-		Assert.That(() => expectations.Setups["a"].Gets(), Throws.TypeOf<ExpectationException>());
+		Assert.That(() => stub.Indexer.Backing["a"] = 2, Throws.TypeOf<Rocks.Exceptions.ExpectationException>());
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #24: No lifecycle restriction - can configure stub after creation")]
 	public static void SetIndexerSetterExpectationAfterMockIsCreate()
 	{
-		var expectations = new ISetAfterMockCreateExpectations();
-		expectations.Setups["a"].Sets(1);
+		// KNOCKOFF GAP #24: Same as SetMethodExpectationAfterMockIsCreate
+		var stub = new Stubs.ISetAfterMock();
+		stub.Indexer.Set((k, v) => { });
 
-		var mock = expectations.Instance();
+		ISetAfterMock mock = stub;
 
-		Assert.That(() => expectations.Setups["a"].Sets(1), Throws.TypeOf<ExpectationException>());
+		Assert.That(() => stub.Indexer.Set((k, v) => { }), Throws.TypeOf<Rocks.Exceptions.ExpectationException>());
 	}
 }

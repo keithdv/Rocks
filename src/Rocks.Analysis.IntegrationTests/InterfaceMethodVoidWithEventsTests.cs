@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.InterfaceMethodVoidWithEventsTestTypes;
 
@@ -8,36 +9,40 @@ public interface IInterfaceMethodVoidWithEvents
 	event EventHandler MyEvent;
 }
 
-internal static class InterfaceMethodVoidWithEventsTests
+[KnockOff<IInterfaceMethodVoidWithEvents>]
+internal static partial class InterfaceMethodVoidWithEventsTests
 {
 	[Test]
 	public static void CreateEvent()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidWithEventsCreateExpectations>();
-		expectations.Setups.NoParameters()
-			.RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.IInterfaceMethodVoidWithEvents();
+		stub.NoParameters.Call(() =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		IInterfaceMethodVoidWithEvents mock = stub;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock.NoParameters();
 
 		Assert.That(wasEventRaised, Is.True);
+		stub.Verify();
 	}
 
 	[Test]
 	public static void CreateEventWithCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidWithEventsCreateExpectations>();
-		expectations.Setups.NoParameters()
-			.Callback(() => wasCallbackInvoked = true)
-			.RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.IInterfaceMethodVoidWithEvents();
+		stub.NoParameters.Call(() =>
+		{
+			wasCallbackInvoked = true;
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		IInterfaceMethodVoidWithEvents mock = stub;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock.NoParameters();
 
@@ -46,39 +51,41 @@ internal static class InterfaceMethodVoidWithEventsTests
 			Assert.That(wasEventRaised, Is.True);
 			Assert.That(wasCallbackInvoked, Is.True);
 		}
+		stub.Verify();
 	}
 
 	[Test]
 	public static void CreateEventWithMultipleCalls()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidWithEventsCreateExpectations>();
-		expectations.Setups.NoParameters()
-			.ExpectedCallCount(2)
-			.RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.IInterfaceMethodVoidWithEvents();
+		stub.NoParameters.Call(() =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+		}).Verifiable(Called.Exactly(2));
 
 		var eventRaisedCount = 0;
-		var mock = expectations.Instance();
+		IInterfaceMethodVoidWithEvents mock = stub;
 		mock.MyEvent += (s, e) => eventRaisedCount++;
 		mock.NoParameters();
 		mock.NoParameters();
 
 		Assert.That(eventRaisedCount, Is.EqualTo(2));
+		stub.Verify();
 	}
 
 	[Test]
 	public static void CreateEventWithMultipleCallsWithCallback()
 	{
 		var callbackInvokedCount = 0;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceMethodVoidWithEventsCreateExpectations>();
-		expectations.Setups.NoParameters()
-			.ExpectedCallCount(2)
-			.Callback(() => callbackInvokedCount++)
-			.RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.IInterfaceMethodVoidWithEvents();
+		stub.NoParameters.Call(() =>
+		{
+			callbackInvokedCount++;
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+		}).Verifiable(Called.Exactly(2));
 
 		var eventRaisedCount = 0;
-		var mock = expectations.Instance();
+		IInterfaceMethodVoidWithEvents mock = stub;
 		mock.MyEvent += (s, e) => eventRaisedCount++;
 		mock.NoParameters();
 		mock.NoParameters();
@@ -88,5 +95,6 @@ internal static class InterfaceMethodVoidWithEventsTests
 			Assert.That(eventRaisedCount, Is.EqualTo(2));
 			Assert.That(callbackInvokedCount, Is.EqualTo(2));
 		}
+		stub.Verify();
 	}
 }

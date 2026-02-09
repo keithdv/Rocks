@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.InterfaceIndexerTestTypes;
 
@@ -42,49 +43,54 @@ public interface IInterfaceIndexerSetter
 	event EventHandler MyEvent;
 }
 
-internal static class InterfaceIndexerTests
+[KnockOff<IInterfaceIndexerGetterInit>]
+internal static partial class InterfaceIndexerGetterInitTests
 {
 	[Test]
 	public static void CreateWithOneParameterGetterAndInit()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterInitCreateExpectations>();
-		expectations.Setups[3].Gets();
+		var stub = new Stubs.IInterfaceIndexerGetterInit(strict: true);
+		stub.Indexer.OfInt32.Get((a) => default(int)).Verifiable();
 
-		var mock = expectations.Instance(null);
+		IInterfaceIndexerGetterInit mock = stub;
 		var value = mock[3];
 
-		Assert.That(value, Is.Default);
-	}
-
-	[Test]
-	public static void CreateWithOneParameterGetterAndSetter()
-	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterSetterCreateExpectations>();
-		expectations.Setups[3].Gets();
-		expectations.Setups[3].Sets(4);
-
-		var mock = expectations.Instance();
-		var value = mock[3];
-		mock[3] = 4;
-
+		stub.Verify();
 		Assert.That(value, Is.Default);
 	}
 
 	[Test]
 	public static void MakeWithOneParameterGetterAndInit()
 	{
-		var mock = new IInterfaceIndexerGetterInitMakeExpectations().Instance(null);
+		IInterfaceIndexerGetterInit mock = new Stubs.IInterfaceIndexerGetterInit();
 		var value = mock[3];
 
+		Assert.That(value, Is.Default);
+	}
+}
+
+[KnockOff<IInterfaceIndexerGetterSetter>]
+internal static partial class InterfaceIndexerGetterSetterTests
+{
+	[Test]
+	public static void CreateWithOneParameterGetterAndSetter()
+	{
+		var stub = new Stubs.IInterfaceIndexerGetterSetter(strict: true);
+		stub.Indexer.OfInt32.Get((a) => default(int)).Verifiable();
+		stub.Indexer.OfInt32.Set((a, value) => { }).Verifiable();
+
+		IInterfaceIndexerGetterSetter mock = stub;
+		var value = mock[3];
+		mock[3] = 4;
+
+		stub.Verify();
 		Assert.That(value, Is.Default);
 	}
 
 	[Test]
 	public static void MakeWithOneParameterGetterAndSetter()
 	{
-		var mock = new IInterfaceIndexerGetterSetterMakeExpectations().Instance();
+		IInterfaceIndexerGetterSetter mock = new Stubs.IInterfaceIndexerGetterSetter();
 		var value = mock[3];
 
 		using (Assert.EnterMultipleScope())
@@ -95,22 +101,54 @@ internal static class InterfaceIndexerTests
 	}
 
 	[Test]
+	public static void CreateWithMultipleParametersGetterAndSetter()
+	{
+		var stub = new Stubs.IInterfaceIndexerGetterSetter(strict: true);
+		stub.Indexer.OfInt32_String.Get((args) => default(int)).Verifiable();
+		stub.Indexer.OfInt32_String.Set((args, value) => { }).Verifiable();
+
+		IInterfaceIndexerGetterSetter mock = stub;
+		var value = mock[3, "b"];
+		mock[3, "b"] = 4;
+
+		stub.Verify();
+		Assert.That(value, Is.Default);
+	}
+
+	[Test]
+	public static void MakeWithMultipleParametersGetterAndSetter()
+	{
+		IInterfaceIndexerGetterSetter mock = new Stubs.IInterfaceIndexerGetterSetter();
+		var value = mock[3, "b"];
+
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(value, Is.Default);
+			Assert.That(() => mock[3, "b"] = 4, Throws.Nothing);
+		}
+	}
+}
+
+[KnockOff<IInterfaceIndexerGetter>]
+internal static partial class InterfaceIndexerGetterTests
+{
+	[Test]
 	public static void CreateWithOneParameterGetter()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3].Gets();
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32.Get((a) => default(int)).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		var value = mock[3];
 
+		stub.Verify();
 		Assert.That(value, Is.Default);
 	}
 
 	[Test]
 	public static void MakeWithOneParameterGetter()
 	{
-		var mock = new IInterfaceIndexerGetterMakeExpectations().Instance();
+		IInterfaceIndexerGetter mock = new Stubs.IInterfaceIndexerGetter();
 		var value = mock[3];
 
 		Assert.That(value, Is.Default);
@@ -119,15 +157,19 @@ internal static class InterfaceIndexerTests
 	[Test]
 	public static void CreateWithOneParameterGetterRaiseEvent()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3].Gets().RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32.Get((a) =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+			return default(int);
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		var value = mock[3];
 
+		stub.Verify();
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(value, Is.Default);
@@ -139,17 +181,17 @@ internal static class InterfaceIndexerTests
 	public static void CreateWithOneParameterGetterCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3].Gets().Callback(_ =>
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32.Get((a) =>
 		{
 			wasCallbackInvoked = true;
-			return _;
-		});
+			return a;
+		}).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		var value = mock[3];
 
+		stub.Verify();
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(value, Is.EqualTo(3));
@@ -161,21 +203,20 @@ internal static class InterfaceIndexerTests
 	public static void CreateWithOneParameterGetterRaiseEventWithCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3].Gets()
-			.RaiseMyEvent(EventArgs.Empty)
-			.Callback(_ =>
-			{
-				wasCallbackInvoked = true;
-				return _;
-			});
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32.Get((a) =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+			wasCallbackInvoked = true;
+			return a;
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		var value = mock[3];
 
+		stub.Verify();
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(value, Is.EqualTo(3));
@@ -187,151 +228,34 @@ internal static class InterfaceIndexerTests
 	[Test]
 	public static void CreateWithOneParameterGetterMultipleCalls()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3].Gets().ExpectedCallCount(2);
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32.Get((a) => default(int)).Verifiable(Called.Exactly(2));
 
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		_ = mock[3];
 		var value = mock[3];
 
+		stub.Verify();
 		Assert.That(value, Is.Default);
-	}
-
-	[Test]
-	public static void CreateWithOneParameterInit()
-	{
-		var expectations = new IInterfaceIndexerInitCreateExpectations();
-		Assert.That(() => expectations.Instance(null), Throws.Nothing);
-	}
-
-	[Test]
-	public static void CreateWithOneParameterSetter()
-	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3].Sets(4);
-
-		var mock = expectations.Instance();
-		mock[3] = 4;
-	}
-
-	[Test]
-	public static void MakeWithOneParameterSetter()
-	{
-		var mock = new IInterfaceIndexerSetterMakeExpectations().Instance();
-
-		Assert.That(() => mock[3] = 4, Throws.Nothing);
-	}
-
-	[Test]
-	public static void CreateWithOneParameterSetterRaiseEvent()
-	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3].Sets(4).RaiseMyEvent(EventArgs.Empty);
-
-		var wasEventRaised = false;
-		var mock = expectations.Instance();
-		mock.MyEvent += (s, e) => wasEventRaised = true;
-		mock[3] = 4;
-
-		Assert.That(wasEventRaised, Is.True);
-	}
-
-	[Test]
-	public static void CreateWithOneParameterSetterCallback()
-	{
-		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3].Sets(4).Callback((a, value) => wasCallbackInvoked = true);
-
-		var mock = expectations.Instance();
-		mock[3] = 4;
-
-		Assert.That(wasCallbackInvoked, Is.True);
-	}
-
-	[Test]
-	public static void CreateWithOneParameterSetterRaiseEventWithCallback()
-	{
-		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3].Sets(4)
-			.RaiseMyEvent(EventArgs.Empty)
-			.Callback((a, value) => wasCallbackInvoked = true);
-
-		var wasEventRaised = false;
-		var mock = expectations.Instance();
-		mock.MyEvent += (s, e) => wasEventRaised = true;
-		mock[3] = 4;
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(wasEventRaised, Is.True);
-			Assert.That(wasCallbackInvoked, Is.True);
-		}
-	}
-
-	[Test]
-	public static void CreateWithOneParameterSetterMultipleCalls()
-	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3].Sets(4).ExpectedCallCount(2);
-
-		var mock = expectations.Instance();
-		mock[3] = 4;
-		mock[3] = 4;
-	}
-
-	[Test]
-	public static void CreateWithMultipleParametersGetterAndSetter()
-	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterSetterCreateExpectations>();
-		expectations.Setups[3, "b"].Gets();
-		expectations.Setups[3, "b"].Sets(4);
-
-		var mock = expectations.Instance();
-		var value = mock[3, "b"];
-		mock[3, "b"] = 4;
-
-		Assert.That(value, Is.Default);
-	}
-
-	[Test]
-	public static void MakeWithMultipleParametersGetterAndSetter()
-	{
-		var mock = new IInterfaceIndexerGetterSetterMakeExpectations().Instance();
-		var value = mock[3, "b"];
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(value, Is.Default);
-			Assert.That(() => mock[3, "b"] = 4, Throws.Nothing);
-		}
 	}
 
 	[Test]
 	public static void CreateWithMultipleParametersGetter()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3, "b"].Gets();
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32_String.Get((args) => default(int)).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		var value = mock[3, "b"];
 
+		stub.Verify();
 		Assert.That(value, Is.Default);
 	}
 
 	[Test]
 	public static void MakeWithMultipleParametersGetter()
 	{
-		var mock = new IInterfaceIndexerGetterMakeExpectations().Instance();
+		IInterfaceIndexerGetter mock = new Stubs.IInterfaceIndexerGetter();
 		var value = mock[3, "b"];
 
 		Assert.That(value, Is.Default);
@@ -340,16 +264,19 @@ internal static class InterfaceIndexerTests
 	[Test]
 	public static void CreateWithMultipleParametersGetterRaiseEvent()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3, "b"].Gets()
-			.RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32_String.Get((args) =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+			return default(int);
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		var value = mock[3, "b"];
 
+		stub.Verify();
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(value, Is.Default);
@@ -361,17 +288,17 @@ internal static class InterfaceIndexerTests
 	public static void CreateWithMultipleParametersGetterCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3, "b"].Gets().Callback((a, b) =>
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32_String.Get((args) =>
 		{
 			wasCallbackInvoked = true;
-			return a;
-		});
+			return args.a;
+		}).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		var value = mock[3, "b"];
 
+		stub.Verify();
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(value, Is.EqualTo(3));
@@ -383,21 +310,20 @@ internal static class InterfaceIndexerTests
 	public static void CreateWithMultipleParametersGetterRaiseEventWithCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3, "b"].Gets()
-			.RaiseMyEvent(EventArgs.Empty)
-			.Callback((a, b) =>
-			{
-				wasCallbackInvoked = true;
-				return a;
-			});
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32_String.Get((args) =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+			wasCallbackInvoked = true;
+			return args.a;
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		var value = mock[3, "b"];
 
+		stub.Verify();
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(value, Is.EqualTo(3));
@@ -409,32 +335,136 @@ internal static class InterfaceIndexerTests
 	[Test]
 	public static void CreateWithMultipleParametersGetterMultipleCalls()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerGetterCreateExpectations>();
-		expectations.Setups[3, "b"].Gets().ExpectedCallCount(2);
+		var stub = new Stubs.IInterfaceIndexerGetter(strict: true);
+		stub.Indexer.OfInt32_String.Get((args) => default(int)).Verifiable(Called.Exactly(2));
 
-		var mock = expectations.Instance();
+		IInterfaceIndexerGetter mock = stub;
 		_ = mock[3, "b"];
 		var value = mock[3, "b"];
 
+		stub.Verify();
 		Assert.That(value, Is.Default);
+	}
+}
+
+[KnockOff<IInterfaceIndexerInit>]
+internal static partial class InterfaceIndexerInitTests
+{
+	[Test]
+	public static void CreateWithOneParameterInit()
+	{
+		Assert.That(() => new Stubs.IInterfaceIndexerInit(), Throws.Nothing);
+	}
+}
+
+[KnockOff<IInterfaceIndexerSetter>]
+internal static partial class InterfaceIndexerSetterTests
+{
+	[Test]
+	public static void CreateWithOneParameterSetter()
+	{
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32.Set((a, value) => { }).Verifiable();
+
+		IInterfaceIndexerSetter mock = stub;
+		mock[3] = 4;
+
+		stub.Verify();
+	}
+
+	[Test]
+	public static void MakeWithOneParameterSetter()
+	{
+		IInterfaceIndexerSetter mock = new Stubs.IInterfaceIndexerSetter();
+
+		Assert.That(() => mock[3] = 4, Throws.Nothing);
+	}
+
+	[Test]
+	public static void CreateWithOneParameterSetterRaiseEvent()
+	{
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32.Set((a, value) =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+		}).Verifiable();
+
+		var wasEventRaised = false;
+		IInterfaceIndexerSetter mock = stub;
+		mock.MyEvent += (s, e) => wasEventRaised = true;
+		mock[3] = 4;
+
+		stub.Verify();
+		Assert.That(wasEventRaised, Is.True);
+	}
+
+	[Test]
+	public static void CreateWithOneParameterSetterCallback()
+	{
+		var wasCallbackInvoked = false;
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32.Set((a, value) => wasCallbackInvoked = true).Verifiable();
+
+		IInterfaceIndexerSetter mock = stub;
+		mock[3] = 4;
+
+		stub.Verify();
+		Assert.That(wasCallbackInvoked, Is.True);
+	}
+
+	[Test]
+	public static void CreateWithOneParameterSetterRaiseEventWithCallback()
+	{
+		var wasCallbackInvoked = false;
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32.Set((a, value) =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+			wasCallbackInvoked = true;
+		}).Verifiable();
+
+		var wasEventRaised = false;
+		IInterfaceIndexerSetter mock = stub;
+		mock.MyEvent += (s, e) => wasEventRaised = true;
+		mock[3] = 4;
+
+		stub.Verify();
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(wasEventRaised, Is.True);
+			Assert.That(wasCallbackInvoked, Is.True);
+		}
+	}
+
+	[Test]
+	public static void CreateWithOneParameterSetterMultipleCalls()
+	{
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32.Set((a, value) => { }).Verifiable(Called.Exactly(2));
+
+		IInterfaceIndexerSetter mock = stub;
+		mock[3] = 4;
+		mock[3] = 4;
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void CreateWithMultipleParametersSetter()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3, "b"].Sets(4);
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32_String.Set((args, value) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceIndexerSetter mock = stub;
 		mock[3, "b"] = 4;
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeWithMultipleParametersSetter()
 	{
-		var mock = new IInterfaceIndexerSetterMakeExpectations().Instance();
+		IInterfaceIndexerSetter mock = new Stubs.IInterfaceIndexerSetter();
 
 		Assert.That(() => mock[3, "b"] = 4, Throws.Nothing);
 	}
@@ -442,16 +472,18 @@ internal static class InterfaceIndexerTests
 	[Test]
 	public static void CreateWithMultipleParametersSetterRaiseEvent()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3, "b"].Sets(4)
-			.RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32_String.Set((args, value) =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		IInterfaceIndexerSetter mock = stub;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock[3, "b"] = 4;
 
+		stub.Verify();
 		Assert.That(wasEventRaised, Is.True);
 	}
 
@@ -459,13 +491,13 @@ internal static class InterfaceIndexerTests
 	public static void CreateWithMultipleParametersSetterCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3, "b"].Sets(4).Callback((a, b, value) => wasCallbackInvoked = true);
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32_String.Set((args, value) => wasCallbackInvoked = true).Verifiable();
 
-		var mock = expectations.Instance();
+		IInterfaceIndexerSetter mock = stub;
 		mock[3, "b"] = 4;
 
+		stub.Verify();
 		Assert.That(wasCallbackInvoked, Is.True);
 	}
 
@@ -473,17 +505,19 @@ internal static class InterfaceIndexerTests
 	public static void CreateWithMultipleParametersSetterRaiseEventWithCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3, "b"].Sets(4)
-			.RaiseMyEvent(EventArgs.Empty)
-			.Callback((a, b, value) => wasCallbackInvoked = true);
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32_String.Set((args, value) =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+			wasCallbackInvoked = true;
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		IInterfaceIndexerSetter mock = stub;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock[3, "b"] = 4;
 
+		stub.Verify();
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(wasEventRaised, Is.True);
@@ -494,12 +528,13 @@ internal static class InterfaceIndexerTests
 	[Test]
 	public static void CreateWithMultipleParametersSetterMultipleCalls()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceIndexerSetterCreateExpectations>();
-		expectations.Setups[3, "b"].Sets(4).ExpectedCallCount(2);
+		var stub = new Stubs.IInterfaceIndexerSetter(strict: true);
+		stub.Indexer.OfInt32_String.Set((args, value) => { }).Verifiable(Called.Exactly(2));
 
-		var mock = expectations.Instance();
+		IInterfaceIndexerSetter mock = stub;
 		mock[3, "b"] = 4;
 		mock[3, "b"] = 4;
+
+		stub.Verify();
 	}
 }

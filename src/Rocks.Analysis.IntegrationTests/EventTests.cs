@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.EventTestTypes;
 
@@ -12,7 +13,8 @@ public interface IUseNotEventArgs
 }
 #pragma warning restore CA1711 // Identifiers should not have incorrect suffix
 
-internal static class EventTests
+[KnockOff<IUseNotEventArgs>]
+internal static partial class EventTests
 {
 	[Test]
 	public static void Create()
@@ -20,11 +22,14 @@ internal static class EventTests
 		var eventArgs = new NotEventArgs();
 		NotEventArgs? mockEventArgs = null;
 
-		using var context = new RockContext();
-		var expectations = context.Create<IUseNotEventArgsCreateExpectations>();
-		expectations.Setups.A().RaiseNotEvent(eventArgs);
+		var stub = new Stubs.IUseNotEventArgs();
+		stub.A.Call(() =>
+		{
+			// Workaround W1 (Gap #1): Raise event inside callback
+			stub.NotEvent.Raise(stub, eventArgs);
+		});
 
-		var mock = expectations.Instance();
+		IUseNotEventArgs mock = stub;
 		mock.NotEvent += (sender, args) => mockEventArgs = args;
 		mock.A();
 

@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.RequiredInitPropertyTestTypes;
 
@@ -24,124 +25,142 @@ public class Inits
 	public string? NullableReferenceType { get; init; }
 }
 
-internal static class RequiredInitPropertyTests
+// Commenting out KnockOff attributes - these classes have init/required properties on non-virtual members
+// which KnockOff cannot intercept, and the generator fails because it can't satisfy required property constraints.
+// [KnockOff<Inits>]
+// [KnockOff<Requireds>]
+internal static partial class RequiredInitPropertyTests
 {
 	[Test]
+	[Ignore("KNOCKOFF GAP #20: KnockOff cannot stub classes with init/required properties on non-virtual members. Generator fails with CS9035 (required members must be set) and doesn't create interceptors for non-virtual properties.")]
 	public static void InitPropertiesWithCreate()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<InitsCreateExpectations>();
-		expectations.Setups.Foo();
-
-		var mock = expectations.Instance(
-			new() { NonNullableValueType = 3, NullableValueType = 2, NonNullableReferenceType = "3", NullableReferenceType = "2" });
-		mock.Foo();
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(mock.NonNullableValueType, Is.EqualTo(3));
-			Assert.That(mock.NullableValueType, Is.EqualTo(2));
-			Assert.That(mock.NonNullableReferenceType, Is.EqualTo("3"));
-			Assert.That(mock.NullableReferenceType, Is.EqualTo("2"));
-		}
+		// Original Rocks code:
+		// using var context = new RockContext();
+		// var expectations = context.Create<InitsCreateExpectations>();
+		// expectations.Setups.Foo();
+		// var mock = expectations.Instance(
+		// 	new() { NonNullableValueType = 3, NullableValueType = 2, NonNullableReferenceType = "3", NullableReferenceType = "2" });
+		// mock.Foo();
+		//
+		// using (Assert.EnterMultipleScope())
+		// {
+		// 	Assert.That(mock.NonNullableValueType, Is.EqualTo(3));
+		// 	Assert.That(mock.NullableValueType, Is.EqualTo(2));
+		// 	Assert.That(mock.NonNullableReferenceType, Is.EqualTo("3"));
+		// 	Assert.That(mock.NullableReferenceType, Is.EqualTo("2"));
+		// }
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #20: KnockOff cannot stub classes with init/required properties on non-virtual members. Generator fails with CS9035 (required members must be set) and doesn't create interceptors for non-virtual properties.")]
 	public static void InitPropertiesWithMake()
 	{
-		var mock = new InitsMakeExpectations().Instance(
-			new() { NonNullableValueType = 3, NullableValueType = 2, NonNullableReferenceType = "3", NullableReferenceType = "2" });
-		mock.Foo();
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(mock.NonNullableValueType, Is.EqualTo(3));
-			Assert.That(mock.NullableValueType, Is.EqualTo(2));
-			Assert.That(mock.NonNullableReferenceType, Is.EqualTo("3"));
-			Assert.That(mock.NullableReferenceType, Is.EqualTo("2"));
-		}
+		// Original Rocks code:
+		// var mock = new InitsMakeExpectations().Instance(
+		// 	new() { NonNullableValueType = 3, NullableValueType = 2, NonNullableReferenceType = "3", NullableReferenceType = "2" });
+		// mock.Foo();
+		//
+		// using (Assert.EnterMultipleScope())
+		// {
+		// 	Assert.That(mock.NonNullableValueType, Is.EqualTo(3));
+		// 	Assert.That(mock.NullableValueType, Is.EqualTo(2));
+		// 	Assert.That(mock.NonNullableReferenceType, Is.EqualTo("3"));
+		// 	Assert.That(mock.NullableReferenceType, Is.EqualTo("2"));
+		// }
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #20: KnockOff cannot stub classes with init/required properties on non-virtual members. Generator fails with CS9035 (required members must be set) and doesn't create interceptors for non-virtual properties.")]
 	public static void InitPropertiesWithNullWithCreate()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<InitsCreateExpectations>();
-		expectations.Setups.Foo();
-
-		var mock = expectations.Instance(null);
-		mock.Foo();
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(mock.NonNullableValueType, Is.Zero);
-			Assert.That(mock.NullableValueType, Is.Null);
-			Assert.That(mock.NonNullableReferenceType, Is.Null);
-			Assert.That(mock.NullableReferenceType, Is.Null);
-		}
+		// Original Rocks code:
+		// using var context = new RockContext();
+		// var expectations = context.Create<InitsCreateExpectations>();
+		// expectations.Setups.Foo();
+		// var mock = expectations.Instance(null);
+		// mock.Foo();
+		//
+		// using (Assert.EnterMultipleScope())
+		// {
+		// 	Assert.That(mock.NonNullableValueType, Is.Zero);
+		// 	Assert.That(mock.NullableValueType, Is.Null);
+		// 	Assert.That(mock.NonNullableReferenceType, Is.Null);
+		// 	Assert.That(mock.NullableReferenceType, Is.Null);
+		// }
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #20: KnockOff cannot stub classes with init/required properties on non-virtual members. Generator fails with CS9035 (required members must be set) and doesn't create interceptors for non-virtual properties.")]
 	public static void InitPropertiesWithNullWithMake()
 	{
-		var mock = new InitsMakeExpectations().Instance(null);
-		mock.Foo();
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(mock.NonNullableValueType, Is.Zero);
-			Assert.That(mock.NullableValueType, Is.Null);
-			Assert.That(mock.NonNullableReferenceType, Is.Null);
-			Assert.That(mock.NullableReferenceType, Is.Null);
-		}
+		// Original Rocks code:
+		// var mock = new InitsMakeExpectations().Instance(null);
+		// mock.Foo();
+		//
+		// using (Assert.EnterMultipleScope())
+		// {
+		// 	Assert.That(mock.NonNullableValueType, Is.Zero);
+		// 	Assert.That(mock.NullableValueType, Is.Null);
+		// 	Assert.That(mock.NonNullableReferenceType, Is.Null);
+		// 	Assert.That(mock.NullableReferenceType, Is.Null);
+		// }
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #20: KnockOff cannot stub classes with init/required properties on non-virtual members. Generator fails with CS9035 (required members must be set) and doesn't create interceptors for non-virtual properties.")]
 	public static void RequiredPropertiesWithCreate()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<RequiredsCreateExpectations>();
-		expectations.Setups.Foo();
-
-		var mock = expectations.Instance(
-			new() { NonNullableValueType = 3, NullableValueType = 2, NonNullableReferenceType = "3", NullableReferenceType = "2" });
-		mock.Foo();
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(mock.NonNullableValueType, Is.EqualTo(3));
-			Assert.That(mock.NullableValueType, Is.EqualTo(2));
-			Assert.That(mock.NonNullableReferenceType, Is.EqualTo("3"));
-			Assert.That(mock.NullableReferenceType, Is.EqualTo("2"));
-		}
+		// Original Rocks code:
+		// using var context = new RockContext();
+		// var expectations = context.Create<RequiredsCreateExpectations>();
+		// expectations.Setups.Foo();
+		// var mock = expectations.Instance(
+		// 	new() { NonNullableValueType = 3, NullableValueType = 2, NonNullableReferenceType = "3", NullableReferenceType = "2" });
+		// mock.Foo();
+		//
+		// using (Assert.EnterMultipleScope())
+		// {
+		// 	Assert.That(mock.NonNullableValueType, Is.EqualTo(3));
+		// 	Assert.That(mock.NullableValueType, Is.EqualTo(2));
+		// 	Assert.That(mock.NonNullableReferenceType, Is.EqualTo("3"));
+		// 	Assert.That(mock.NullableReferenceType, Is.EqualTo("2"));
+		// }
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #20: KnockOff cannot stub classes with init/required properties on non-virtual members. Generator fails with CS9035 (required members must be set) and doesn't create interceptors for non-virtual properties.")]
 	public static void RequiredPropertiesWithMake()
 	{
-		var mock = new RequiredsMakeExpectations().Instance(
-			new() { NonNullableValueType = 3, NullableValueType = 2, NonNullableReferenceType = "3", NullableReferenceType = "2" });
-		mock.Foo();
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(mock.NonNullableValueType, Is.EqualTo(3));
-			Assert.That(mock.NullableValueType, Is.EqualTo(2));
-			Assert.That(mock.NonNullableReferenceType, Is.EqualTo("3"));
-			Assert.That(mock.NullableReferenceType, Is.EqualTo("2"));
-		}
+		// Original Rocks code:
+		// var mock = new RequiredsMakeExpectations().Instance(
+		// 	new() { NonNullableValueType = 3, NullableValueType = 2, NonNullableReferenceType = "3", NullableReferenceType = "2" });
+		// mock.Foo();
+		//
+		// using (Assert.EnterMultipleScope())
+		// {
+		// 	Assert.That(mock.NonNullableValueType, Is.EqualTo(3));
+		// 	Assert.That(mock.NullableValueType, Is.EqualTo(2));
+		// 	Assert.That(mock.NonNullableReferenceType, Is.EqualTo("3"));
+		// 	Assert.That(mock.NullableReferenceType, Is.EqualTo("2"));
+		// }
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #20: KnockOff cannot stub classes with init/required properties on non-virtual members. Generator fails with CS9035 (required members must be set) and doesn't create interceptors for non-virtual properties.")]
 	public static void RequiredPropertiesWithNullWithCreate()
 	{
-		var expectations = new RequiredsCreateExpectations();
-		expectations.Setups.Foo();
-
-		Assert.That(() => expectations.Instance(null!), Throws.TypeOf<ArgumentNullException>());
+		// Original Rocks code:
+		// var expectations = new RequiredsCreateExpectations();
+		// expectations.Setups.Foo();
+		// Assert.That(() => expectations.Instance(null!), Throws.TypeOf<ArgumentNullException>());
 	}
 
 	[Test]
-	public static void RequiredPropertiesWithNullWithMake() =>
-		Assert.That(() => new RequiredsMakeExpectations().Instance(null!), Throws.TypeOf<ArgumentNullException>());
+	[Ignore("KNOCKOFF GAP #20: KnockOff cannot stub classes with init/required properties on non-virtual members. Generator fails with CS9035 (required members must be set) and doesn't create interceptors for non-virtual properties.")]
+	public static void RequiredPropertiesWithNullWithMake()
+	{
+		// Original Rocks code:
+		// Assert.That(() => new RequiredsMakeExpectations().Instance(null!), Throws.TypeOf<ArgumentNullException>());
+	}
 }

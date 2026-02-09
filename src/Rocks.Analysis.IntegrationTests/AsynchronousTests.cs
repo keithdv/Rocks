@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using KnockOff;
+using NUnit.Framework;
 using System.Runtime.CompilerServices;
 
 namespace Rocks.Analysis.IntegrationTests.AsynchronousTestTypes;
@@ -23,7 +24,9 @@ public interface IAmAsynchronous
 	ValueTask<int> ValueFooReturnAsync();
 }
 
-internal static class AsynchronousTests
+[KnockOff<AsyncEnumeration>]
+[KnockOff<IAmAsynchronous>]
+internal static partial class AsynchronousTests
 {
 	[Test]
 	public static async Task CreateAsyncInteratorAsync()
@@ -36,10 +39,9 @@ internal static class AsynchronousTests
 			yield return "x";
 		}
 
-		using var context = new RockContext();
-		var expectations = context.Create<AsyncEnumerationCreateExpectations>();
-		expectations.Setups.GetRecordsAsync(Arg.IsDefault<CancellationToken>()).ReturnValue(ReturnsAsyncIterator());
-		var mock = expectations.Instance();
+		var stub = new Stubs.AsyncEnumeration();
+		stub.GetRecordsAsync.Return(ReturnsAsyncIterator());
+		var mock = stub.Object;
 
 		var values = new List<string>();
 
@@ -59,14 +61,13 @@ internal static class AsynchronousTests
 	public static async Task CreateAsynchronousMethodsAsync()
 	{
 		const int returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IAmAsynchronousCreateExpectations>();
-		expectations.Setups.FooAsync().ReturnValue(Task.CompletedTask);
-		expectations.Setups.FooReturnAsync().ReturnValue(Task.FromResult(returnValue));
-		expectations.Setups.ValueFooAsync().ReturnValue(new ValueTask());
-		expectations.Setups.ValueFooReturnAsync().ReturnValue(new ValueTask<int>(returnValue));
+		var stub = new Stubs.IAmAsynchronous();
+		stub.FooAsync.Return(() => { });
+		stub.FooReturnAsync.Return(returnValue);
+		stub.ValueFooAsync.Return(() => { });
+		stub.ValueFooReturnAsync.Return(returnValue);
 
-		var mock = expectations.Instance();
+		IAmAsynchronous mock = stub;
 		await mock.FooAsync().ConfigureAwait(false);
 		var value = await mock.FooReturnAsync().ConfigureAwait(false);
 		await mock.ValueFooAsync().ConfigureAwait(false);
@@ -82,16 +83,15 @@ internal static class AsynchronousTests
 	[Test]
 	public static async Task CreateAsynchronousMethodsWithAsyncCallbackAsync()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IAmAsynchronousCreateExpectations>();
-		expectations.Setups.FooAsync().Callback(async () => await Task.Delay(10).ConfigureAwait(false));
-		expectations.Setups.FooReturnAsync().Callback(async () =>
+		var stub = new Stubs.IAmAsynchronous();
+		stub.FooAsync.Return(async () => await Task.Delay(10).ConfigureAwait(false));
+		stub.FooReturnAsync.Return(async () =>
 		{
 			await Task.Delay(10).ConfigureAwait(false);
 			return 3;
 		});
 
-		var mock = expectations.Instance();
+		IAmAsynchronous mock = stub;
 		await mock.FooAsync().ConfigureAwait(false);
 		var value = await mock.FooReturnAsync().ConfigureAwait(false);
 
@@ -101,7 +101,8 @@ internal static class AsynchronousTests
 	[Test]
 	public static async Task MakeAsynchronousMethodsAsync()
 	{
-		var mock = new IAmAsynchronousMakeExpectations().Instance();
+		var stub = new Stubs.IAmAsynchronous();
+		IAmAsynchronous mock = stub;
 		await mock.FooAsync().ConfigureAwait(false);
 		var value = await mock.FooReturnAsync().ConfigureAwait(false);
 		await mock.ValueFooAsync().ConfigureAwait(false);

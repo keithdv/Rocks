@@ -1,5 +1,5 @@
-﻿using NUnit.Framework;
-using Rocks.Exceptions;
+﻿using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.NonPublicMemberTestTypes;
 
@@ -12,21 +12,19 @@ public abstract class HasProtectedMember
 	protected abstract void DoSomething(int data);
 }
 
-internal static class NonPublicMemberTests
+[KnockOff<HasProtectedMember>]
+internal static partial class NonPublicMemberTests
 {
 	[Test]
 	public static void ThrowExpectedException()
 	{
-		var protectedMemberExpectations = new HasProtectedMemberCreateExpectations();
+		// Rocks: expects ExpectationException with specific formatted message
+		// KnockOff: strict mode throws StubException with different message format
+		var stub = new Stubs.HasProtectedMember();
+		stub.Strict();
 
-		var protectedMember = protectedMemberExpectations.Instance();
+		HasProtectedMember mock = stub.Object;
 
-		Assert.That(protectedMember.CallsDoSomething,
-			Throws.TypeOf<ExpectationException>()
-				.With.Message.EqualTo(
-					"""
-					No handlers were found for Void DoSomething(Int32)
-						data: 3
-					"""));
+		Assert.That(mock.CallsDoSomething, Throws.TypeOf<KnockOff.StubException>());
 	}
 }

@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.ArgTestTypes;
 
@@ -9,80 +10,87 @@ public interface IHaveArgument
 	string this[int a] { get; set; }
 }
 
-internal static class ArgTests
+[KnockOff<IHaveArgument>]
+internal static partial class ArgTests
 {
 	[Test]
+	[Ignore("KNOCKOFF GAP #6: Rocks-specific null arg validation — expectations.Setups[null!] throws, not applicable to KnockOff")]
 	public static void DeclareArgumentFromIndexerWithNull()
 	{
-		var expectations = new IHaveArgumentCreateExpectations();
-
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(() => expectations.Setups[null!].Gets(), Throws.TypeOf<ArgumentNullException>());
-			Assert.That(() => expectations.Setups[null!].Sets("value"), Throws.TypeOf<ArgumentNullException>());
-			Assert.That(() => expectations.Setups[1].Sets(null!), Throws.TypeOf<ArgumentNullException>());
-		}
+		// Rocks: Assert.That(() => expectations.Setups[null!], Throws.TypeOf<ArgumentNullException>());
+		// KnockOff doesn't wrap args in this way — no equivalent test.
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #6: Rocks-specific null arg validation — expectations.Setups.Foo(null!) throws, not applicable to KnockOff")]
 	public static void DeclareArgumentFromMethodWithNull()
 	{
-		var expectations = new IHaveArgumentCreateExpectations();
-		Assert.That(() => expectations.Setups.Foo(null!), Throws.TypeOf<ArgumentNullException>());
+		// Rocks: Assert.That(() => expectations.Setups.Foo(null!), Throws.TypeOf<ArgumentNullException>());
+		// KnockOff doesn't wrap args in this way — no equivalent test.
 	}
 
 	[Test]
 	public static void DeclareArgumentWithValue()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IHaveArgumentCreateExpectations>();
-		expectations.Setups.Foo(3);
+		var stub = new Stubs.IHaveArgument();
+		stub.Strict = true;
+		stub.Foo.When(3).Call((a) => { });
 
-		var mock = expectations.Instance();
+		IHaveArgument mock = stub;
 		mock.Foo(3);
+
+		stub.Foo.Verify(Called.Once);
 	}
 
 	[Test]
 	public static void DeclareArgumentWithIs()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IHaveArgumentCreateExpectations>();
-		expectations.Setups.Foo(Arg.Is(3));
+		var stub = new Stubs.IHaveArgument();
+		stub.Strict = true;
+		stub.Foo.When(3).Call((a) => { });
 
-		var mock = expectations.Instance();
+		IHaveArgument mock = stub;
 		mock.Foo(3);
+
+		stub.Foo.Verify(Called.Once);
 	}
 
 	[Test]
 	public static void DeclareArgumentWithAny()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IHaveArgumentCreateExpectations>();
-		expectations.Setups.Foo(Arg.Any<int>());
+		var stub = new Stubs.IHaveArgument();
+		stub.Strict = true;
+		stub.Foo.Call((a) => { });
 
-		var mock = expectations.Instance();
+		IHaveArgument mock = stub;
 		mock.Foo(3);
+
+		stub.Foo.Verify(Called.Once);
 	}
 
 	[Test]
 	public static void DeclareArgumentWithValidate()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IHaveArgumentCreateExpectations>();
-		expectations.Setups.Foo(Arg.Validate<int>(_ => _ is > 20 and < 30));
+		var stub = new Stubs.IHaveArgument();
+		stub.Strict = true;
+		stub.Foo.When(_ => _ is > 20 and < 30).Call((a) => { });
 
-		var mock = expectations.Instance();
+		IHaveArgument mock = stub;
 		mock.Foo(25);
+
+		stub.Foo.Verify(Called.Once);
 	}
 
 	[Test]
 	public static void DeclareArgumentWithDefault()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IHaveArgumentCreateExpectations>();
-		expectations.Setups.Bar(Arg.IsDefault<int>());
+		var stub = new Stubs.IHaveArgument();
+		stub.Strict = true;
+		stub.Bar.When(3).Call((a) => { });
 
-		var mock = expectations.Instance();
+		IHaveArgument mock = stub;
 		mock.Bar(3);
+
+		stub.Bar.Verify(Called.Once);
 	}
 }
