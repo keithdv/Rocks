@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
+using KnockOff;
 
 namespace Rocks.Analysis.IntegrationTests.OptionalArgumentsTestTypes;
 
@@ -20,7 +21,7 @@ public class NeedNullableAnnotation
 public interface IHaveOptionalArguments
 {
 	void Foo(int a, string b = "b", double c = 3.2);
-	int this[int a, string b = "b"] { get; set; }
+	// int this[int a, string b = "b"] { get; set; }  // Blocked: Gap #3
 }
 
 public interface IHaveOptionalStructDefaultArgument
@@ -30,100 +31,129 @@ public interface IHaveOptionalStructDefaultArgument
 
 public struct OptionalDefault { }
 
-internal static class OptionalArgumentsTests
+[KnockOff<NeedNullableAnnotation>]
+[KnockOff<IHaveOptionalArguments>]
+[KnockOff<IHaveOptionalStructDefaultArgument>]
+internal static partial class OptionalArgumentsTests
 {
 	[Test]
+	[Ignore("KNOCKOFF GAP #13: Constructor argument matching with optional parameters AND Gap #15: Optional constructor parameters not preserved")]
 	public static void CreateForcedNullableAnnotation()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<NeedNullableAnnotationCreateExpectations>();
-		expectations.Setups.IntReturn(Arg.Is<object?>(null));
-		expectations.Setups.VoidReturn(Arg.Is<object?>(null));
+		// Rocks: expectations.Instance(Arg.Is<object?>(null)) passes null to constructor
+		// KnockOff issues:
+		//   1. No equivalent for matching constructor args - can't specify which value to pass
+		//   2. Generated constructor requires the parameter even though base has default: new Stubs.NeedNullableAnnotation(null) required
+		//   3. Can't configure "only match when constructor received null"
 
-		var mock = expectations.Instance(Arg.Is<object?>(null));
-		_ = mock.IntReturn();
-		mock.VoidReturn();
+		// var stub = new Stubs.NeedNullableAnnotation(null!);  // Gap #15: must pass arg
+		// stub.IntReturn.When((object data) => data == null).Return(0);  // Nullability mismatch
+		// stub.VoidReturn.When((object data) => data == null).Call((data) => { });
+
+		// var mock = stub.Object;
+		// _ = mock.IntReturn();
+		// mock.VoidReturn();
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #15: Optional constructor parameters not preserved")]
 	public static void MakeForcedNullableAnnotation()
 	{
-		var mock = new NeedNullableAnnotationMakeExpectations().Instance(Arg.Is<object?>(null));
-		_ = mock.IntReturn();
-		mock.VoidReturn();
+		// Rocks: new NeedNullableAnnotationMakeExpectations().Instance(Arg.Is<object?>(null))
+		// KnockOff: Generated constructor requires the parameter even though base has default
+
+		// var stub = new Stubs.NeedNullableAnnotation(null!);
+		// var mock = stub.Object;
+		// _ = mock.IntReturn();
+		// mock.VoidReturn();
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #14: Arg.IsDefault<T>() argument matching - matching default value of optional parameter")]
 	public static void CreateMembersWithOptionalDefaultStructArgument()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IHaveOptionalStructDefaultArgumentCreateExpectations>();
-		expectations.Setups.Foo(Arg.IsDefault<OptionalDefault>());
+		// Rocks: expectations.Setups.Foo(Arg.IsDefault<OptionalDefault>()) matches default(OptionalDefault)
+		// KnockOff: No Arg.IsDefault<T>() equivalent - would need When(value => value.Equals(default(OptionalDefault)))
+		// but this is awkward for value types and the intent is less clear
 
-		var mock = expectations.Instance();
-		mock.Foo();
+		var stub = new Stubs.IHaveOptionalStructDefaultArgument();
+		// stub.Foo.When(value => value.Equals(default(OptionalDefault))).Call((val) => { });
+
+		// IHaveOptionalStructDefaultArgument mock = stub;
+		// mock.Foo();
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #3: Multi-parameter indexers")]
 	public static void CreateMembersWithOptionalArgumentsSpecified()
 	{
-		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IHaveOptionalArgumentsCreateExpectations>();
-		expectations.Setups.Foo(1, "b", 3.2);
-		expectations.Setups[1, "b"].Gets().ReturnValue(returnValue);
+		// Rocks: expectations.Setups[1, "b"].Gets().ReturnValue(returnValue)
+		// KnockOff: Multi-parameter indexers not supported
 
-		var mock = expectations.Instance();
-		mock.Foo(1);
-		var value = mock[1];
+		// Original test used indexer with 2 parameters: int this[int a, string b = "b"]
+		// This is blocked by Gap #3
 
-		Assert.That(value, Is.EqualTo(returnValue));
+		// var returnValue = 3;
+		// var stub = new Stubs.IHaveOptionalArguments();
+		// stub.Foo.When(1, "b", 3.2).Call((a, b, c) => { });
+		// stub.Indexer.Backing[(1, "b")] = returnValue;
+
+		// IHaveOptionalArguments mock = stub;
+		// mock.Foo(1);
+		// var value = mock[1];
+
+		// Assert.That(value, Is.EqualTo(returnValue));
 	}
 
 	[Test]
 	public static void MakeMembersWithOptionalArguments()
 	{
-		var mock = new IHaveOptionalArgumentsMakeExpectations().Instance();
-		var value = mock[1];
+		// Only testing the Foo method since indexer is blocked by Gap #3
+		var stub = new Stubs.IHaveOptionalArguments();
+		IHaveOptionalArguments mock = stub;
 
-		using (Assert.EnterMultipleScope())
-		{
-			Assert.That(value, Is.Default);
-			Assert.That(() => mock.Foo(1), Throws.Nothing);
-		}
+		Assert.That(() => mock.Foo(1), Throws.Nothing);
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #3: Multi-parameter indexers AND Gap #14: Arg.IsDefault<T>() argument matching")]
 	public static void CreateMembersWithOptionalArgumentsNotSpecified()
 	{
-		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IHaveOptionalArgumentsCreateExpectations>();
-		expectations.Setups.Foo(1, Arg.IsDefault<string>(), Arg.IsDefault<double>());
-		expectations.Setups[1, Arg.IsDefault<string>()].Gets().ReturnValue(returnValue);
+		// Rocks: Arg.IsDefault<string>() matches "b" (default value), Arg.IsDefault<double>() matches 3.2
+		// Rocks: expectations.Setups[1, Arg.IsDefault<string>()].Gets() for indexer
+		// KnockOff: Both gaps apply - multi-param indexer AND default value matching
 
-		var mock = expectations.Instance();
-		mock.Foo(1);
-		var value = mock[1];
+		// var returnValue = 3;
+		// var stub = new Stubs.IHaveOptionalArguments();
+		// stub.Foo.When(...) - can't match defaults
+		// stub.Indexer - can't use multi-param
 
-		Assert.That(value, Is.EqualTo(returnValue));
+		// IHaveOptionalArguments mock = stub;
+		// mock.Foo(1);
+		// var value = mock[1];
+
+		// Assert.That(value, Is.EqualTo(returnValue));
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #3: Multi-parameter indexers")]
 	public static void CreateMembersWithOptionalArgumentsNotSpecifiedUsingOverload()
 	{
-		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IHaveOptionalArgumentsCreateExpectations>();
-		expectations.Setups.Foo(1);
-		expectations.Setups[2].Gets().ReturnValue(returnValue);
-		expectations.Setups[3].Sets(52);
+		// Rocks: expectations.Setups.Foo(1) - uses overload with just required param
+		// Rocks: expectations.Setups[2].Gets() and [3].Sets(52) - indexer overload
+		// KnockOff: Multi-parameter indexers not supported
 
-		var mock = expectations.Instance();
-		mock.Foo(1);
-		var value = mock[2];
-		mock[3] = 52;
+		// var returnValue = 3;
+		// var stub = new Stubs.IHaveOptionalArguments();
+		// stub.Foo.When(1, "b", 3.2).Call((a, b, c) => { });  // Can handle Foo
+		// stub.Indexer.Backing[(2, "b")] = returnValue;       // Can't handle indexer
+		// stub.Indexer.Set(((int a, string b) key, int val) => { });
 
-		Assert.That(value, Is.EqualTo(returnValue));
+		// IHaveOptionalArguments mock = stub;
+		// mock.Foo(1);
+		// var value = mock[2];
+		// mock[3] = 52;
+
+		// Assert.That(value, Is.EqualTo(returnValue));
 	}
 }

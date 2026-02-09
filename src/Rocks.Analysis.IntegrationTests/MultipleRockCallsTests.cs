@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.MultipleRockCallsTestTypes;
 
@@ -13,29 +14,36 @@ public interface IMultipleRockCalls
 /// which would cause an error because the hint names were the same,
 /// and I want to prevent a regression of that ever happening.
 /// </summary>
-internal static class MultipleRockCallsTests
+[KnockOff<IMultipleRockCalls>]
+internal static partial class MultipleRockCallsTests
 {
 	[Test]
 	public static void CreateMocks()
 	{
-		using var context = new RockContext();
-		var expectations1 = context.Create<IMultipleRockCallsCreateExpectations>();
-		var expectations2 = context.Create<IMultipleRockCallsCreateExpectations>();
+		var stub1 = new Stubs.IMultipleRockCalls();
+		stub1.Strict = true;
+		var stub2 = new Stubs.IMultipleRockCalls();
+		stub2.Strict = true;
 
-		expectations1.Setups.Foo();
-		expectations2.Setups.Foo();
+		stub1.Foo.Call(() => { }).Verifiable();
+		stub2.Foo.Call(() => { }).Verifiable();
 
-		var mock1 = expectations1.Instance();
-		var mock2 = expectations2.Instance();
+		IMultipleRockCalls mock1 = stub1;
+		IMultipleRockCalls mock2 = stub2;
 
 		mock1.Foo();
 		mock2.Foo();
+
+		stub1.Verify();
+		stub2.Verify();
 	}
 
 	[Test]
 	public static void MakeMocks()
 	{
-		new IMultipleRockCallsMakeExpectations().Instance().Foo();
-		new IMultipleRockCallsMakeExpectations().Instance().Foo();
+		IMultipleRockCalls mock1 = new Stubs.IMultipleRockCalls();
+		IMultipleRockCalls mock2 = new Stubs.IMultipleRockCalls();
+		mock1.Foo();
+		mock2.Foo();
 	}
 }

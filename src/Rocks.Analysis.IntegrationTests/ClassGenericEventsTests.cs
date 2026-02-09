@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.ClassGenericEventsTestTypes;
 
@@ -17,21 +18,24 @@ public class ClassGenericEvents<T>
 #pragma warning restore CA1070 // Do not declare event fields as virtual
 }
 
-internal static class ClassGenericEventsTests
+[KnockOff<ClassGenericEvents<ClassEventArgs>>]
+internal static partial class ClassGenericEventsTests
 {
 	[Test]
 	public static void CreateUsingGenericType()
 	{
-		var returnValue = new List<string>();
-		using var context = new RockContext();
-		var expectations = context.Create<ClassGenericEventsCreateExpectations<ClassEventArgs>>();
-		expectations.Setups.Foo().AddRaiseEvent(new("MyEvent", new ClassEventArgs()));
+		var stub = new Stubs.ClassGenericEvents();
+		stub.Foo.Call(() =>
+		{
+			stub.MyEvent.Raise(stub.Object, new ClassEventArgs());
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock.Foo();
 
 		Assert.That(wasEventRaised, Is.True);
+		stub.Verify();
 	}
 }

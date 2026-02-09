@@ -1,5 +1,5 @@
-﻿using NUnit.Framework;
-using Rocks.Exceptions;
+using NUnit.Framework;
+using KnockOff;
 
 namespace Rocks.Analysis.IntegrationTests.ClassMethodVoidTestTypes;
 
@@ -10,23 +10,27 @@ public class MethodVoidTests
 	public virtual void MultipleParameters(int a, string b) { }
 }
 
-internal static class ClassMethodVoidTests
+[KnockOff<MethodVoidTests>]
+internal static partial class ClassMethodVoidTests
 {
 	[Test]
 	public static void CreateWithNoParameters()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<MethodVoidTestsCreateExpectations>();
-		expectations.Setups.NoParameters();
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.NoParameters.Call(() => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.NoParameters();
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeWithNoParameters()
 	{
-		var mock = new MethodVoidTestsMakeExpectations().Instance();
+		var stub = new Stubs.MethodVoidTests();
+		var mock = stub.Object;
 
 		Assert.That(mock.NoParameters, Throws.Nothing);
 	}
@@ -34,25 +38,28 @@ internal static class ClassMethodVoidTests
 	[Test]
 	public static void CreateWithNoParametersMultipleCalls()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<MethodVoidTestsCreateExpectations>();
-		expectations.Setups.NoParameters().ExpectedCallCount(2);
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.NoParameters.Call(() => { }).Verifiable(Called.Exactly(2));
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.NoParameters();
 		mock.NoParameters();
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void CreateWithNoParametersMultipleCallsNotMet()
 	{
-		var expectations = new MethodVoidTestsCreateExpectations();
-		expectations.Setups.NoParameters().ExpectedCallCount(2);
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.NoParameters.Call(() => { }).Verifiable(Called.Exactly(2));
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.NoParameters();
 
-		Assert.That(expectations.Verify, Throws.TypeOf<VerificationException>());
+		Assert.That(stub.Verify, Throws.TypeOf<KnockOff.VerificationException>());
 	}
 
 	[Test]
@@ -60,52 +67,59 @@ internal static class ClassMethodVoidTests
 	{
 		var wasCallbackInvoked = false;
 
-		using var context = new RockContext();
-		var expectations = context.Create<MethodVoidTestsCreateExpectations>();
-		expectations.Setups.NoParameters().Callback(() => wasCallbackInvoked = true);
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.NoParameters.Call(() => wasCallbackInvoked = true).Verifiable();
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.NoParameters();
 
+		stub.Verify();
 		Assert.That(wasCallbackInvoked, Is.True);
 	}
 
 	[Test]
 	public static void CreateWithNoParametersNoExpectationSet()
 	{
-		var expectations = new MethodVoidTestsCreateExpectations();
+		var stub = new Stubs.MethodVoidTests();
+		// Don't use strict mode - we want to call base implementation for unconfigured virtual methods
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 
+		// Virtual methods call base implementation when not configured (loose mode)
 		Assert.That(mock.NoParameters, Throws.Nothing);
 	}
 
 	[Test]
 	public static void CreateWithNoParametersExpectationsNotMet()
 	{
-		var expectations = new MethodVoidTestsCreateExpectations();
-		expectations.Setups.NoParameters();
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.NoParameters.Call(() => { }).Verifiable();
 
-		_ = expectations.Instance();
+		var mock = stub.Object;
 
-		Assert.That(expectations.Verify, Throws.TypeOf<VerificationException>());
+		Assert.That(stub.Verify, Throws.TypeOf<KnockOff.VerificationException>());
 	}
 
 	[Test]
 	public static void CreateWithOneParameter()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<MethodVoidTestsCreateExpectations>();
-		expectations.Setups.OneParameter(3);
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.OneParameter.When(3).Call((a) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.OneParameter(3);
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeWithOneParameter()
 	{
-		var mock = new MethodVoidTestsMakeExpectations().Instance();
+		var stub = new Stubs.MethodVoidTests();
+		var mock = stub.Object;
 
 		Assert.That(() => mock.OneParameter(3), Throws.Nothing);
 	}
@@ -114,42 +128,47 @@ internal static class ClassMethodVoidTests
 	public static void CreateWithOneParameterWithCallback()
 	{
 		var aValue = 0;
-		using var context = new RockContext();
-		var expectations = context.Create<MethodVoidTestsCreateExpectations>();
-		expectations.Setups.OneParameter(3).Callback(a => aValue = a);
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.OneParameter.When(3).Call(a => aValue = a).Verifiable();
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.OneParameter(3);
 
+		stub.Verify();
 		Assert.That(aValue, Is.EqualTo(3));
 	}
 
 	[Test]
 	public static void CreateWithOneParameterArgExpectationNotMet()
 	{
-		var expectations = new MethodVoidTestsCreateExpectations();
-		expectations.Setups.OneParameter(3);
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.OneParameter.When(3).Call((a) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 
-		Assert.That(() => mock.OneParameter(1), Throws.TypeOf<ExpectationException>());
+		Assert.That(() => mock.OneParameter(1), Throws.TypeOf<StubException>());
 	}
 
 	[Test]
 	public static void CreateWithMultipleParameters()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<MethodVoidTestsCreateExpectations>();
-		expectations.Setups.MultipleParameters(3, "b");
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.MultipleParameters.When(3, "b").Call((a, b) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.MultipleParameters(3, "b");
+
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeWithMultipleParameters()
 	{
-		var mock = new MethodVoidTestsMakeExpectations().Instance();
+		var stub = new Stubs.MethodVoidTests();
+		var mock = stub.Object;
 
 		Assert.That(() => mock.MultipleParameters(3, "b"), Throws.Nothing);
 	}
@@ -159,13 +178,14 @@ internal static class ClassMethodVoidTests
 	{
 		var aValue = 0;
 		var bValue = string.Empty;
-		using var context = new RockContext();
-		var expectations = context.Create<MethodVoidTestsCreateExpectations>();
-		expectations.Setups.MultipleParameters(3, "b").Callback((a, b) => (aValue, bValue) = (a, b));
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.MultipleParameters.When(3, "b").Call((a, b) => (aValue, bValue) = (a, b)).Verifiable();
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.MultipleParameters(3, "b");
 
+		stub.Verify();
 		using (Assert.EnterMultipleScope())
 		{
 			Assert.That(aValue, Is.EqualTo(3));
@@ -176,11 +196,12 @@ internal static class ClassMethodVoidTests
 	[Test]
 	public static void CreateWithMultipleParametersArgExpectationNotMet()
 	{
-		var expectations = new MethodVoidTestsCreateExpectations();
-		expectations.Setups.MultipleParameters(3, "b");
+		var stub = new Stubs.MethodVoidTests();
+		stub.Strict();
+		stub.MultipleParameters.When(3, "b").Call((a, b) => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 
-		Assert.That(() => mock.MultipleParameters(3, "a"), Throws.TypeOf<ExpectationException>());
+		Assert.That(() => mock.MultipleParameters(3, "a"), Throws.TypeOf<StubException>());
 	}
 }

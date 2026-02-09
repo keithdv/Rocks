@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.OpenGenericsTestTypes;
 
@@ -7,41 +8,43 @@ public interface IService<T, TReturn>
 	TReturn Service(T data);
 }
 
-internal static class OpenGenericsTests
+[KnockOff<IService<int, string>>]
+[KnockOff<IService<string, int>>]
+internal static partial class OpenGenericsTests
 {
 	[Test]
 	public static void CreateWithIntAndString()
 	{
-		using var context = new RockContext();
-		var intStringExpectations = context.Create<IServiceCreateExpectations<int, string>>();
-		intStringExpectations.Setups.Service(3).ReturnValue("three");
+		var stub = new Stubs.IServiceInt32String(strict: true);
+		stub.Service.When(3).Return("three").Verifiable();
 
-		var intStringMock = intStringExpectations.Instance();
-		Assert.That(intStringMock.Service(3), Is.EqualTo("three"));
+		IService<int, string> mock = stub;
+		Assert.That(mock.Service(3), Is.EqualTo("three"));
+		stub.Verify();
 	}
 
 	[Test]
 	public static void CreateWithStringAndInt()
 	{
-		using var context = new RockContext();
-		var stringIntExpectations = context.Create<IServiceCreateExpectations<string, int>>();
-		stringIntExpectations.Setups.Service("four").ReturnValue(4);
+		var stub = new Stubs.IServiceStringInt32(strict: true);
+		stub.Service.When("four").Return(4).Verifiable();
 
-		var stringIntMock = stringIntExpectations.Instance();
-		Assert.That(stringIntMock.Service("four"), Is.EqualTo(4));
+		IService<string, int> mock = stub;
+		Assert.That(mock.Service("four"), Is.EqualTo(4));
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeWithIntAndString()
 	{
-		var intStringMake = new IServiceMakeExpectations<int, string>().Instance();
-		Assert.That(intStringMake.Service(3), Is.Null);
+		IService<int, string> mock = new Stubs.IServiceInt32String();
+		Assert.That(mock.Service(3), Is.Null);
 	}
 
 	[Test]
 	public static void MakeWithStringAndInt()
 	{
-		var intStringMake = new IServiceMakeExpectations<string, int>().Instance();
-		Assert.That(intStringMake.Service("four"), Is.Zero);
+		IService<string, int> mock = new Stubs.IServiceStringInt32();
+		Assert.That(mock.Service("four"), Is.Zero);
 	}
 }

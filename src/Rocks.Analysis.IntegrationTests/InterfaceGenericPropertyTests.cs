@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
+using KnockOff;
 
 namespace Rocks.Analysis.IntegrationTests.InterfaceGenericPropertyTestTypes;
 
@@ -14,17 +15,18 @@ public interface IInterfaceGenericPropertyGetAndInit<T>
 	T Data { get; init; }
 }
 
-internal static class InterfaceGenericPropertyTests
+[KnockOff<IInterfaceGenericProperty<int>>]
+[KnockOff<IInterfaceGenericPropertyGetAndInit<int>>]
+internal static partial class InterfaceGenericPropertyTests
 {
 	[Test]
 	public static void CreateUsingGenericType()
 	{
 		var returnValue = new List<string>();
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericPropertyCreateExpectations<int>>();
-		expectations.Setups.Values.Gets().ReturnValue(returnValue);
+		var stub = new Stubs.IInterfaceGenericProperty();
+		stub.Values.Get(returnValue);
 
-		var mock = expectations.Instance();
+		IInterfaceGenericProperty<int> mock = stub;
 		var value = mock.Values;
 
 		Assert.That(value, Is.SameAs(returnValue));
@@ -34,11 +36,10 @@ internal static class InterfaceGenericPropertyTests
 	public static void CreateUsingGenericTypeWithInit()
 	{
 		var returnValue = new List<string>();
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericPropertyGetAndInitCreateExpectations<int>>();
-		expectations.Setups.Values.Gets().ReturnValue(returnValue);
+		var stub = new Stubs.IInterfaceGenericPropertyGetAndInit();
+		stub.Values.Get(returnValue);
 
-		var mock = expectations.Instance(null);
+		IInterfaceGenericPropertyGetAndInit<int> mock = stub;
 		var value = mock.Values;
 
 		Assert.That(value, Is.SameAs(returnValue));
@@ -47,7 +48,8 @@ internal static class InterfaceGenericPropertyTests
 	[Test]
 	public static void MakeUsingGenericType()
 	{
-		var mock = new IInterfaceGenericPropertyMakeExpectations<int>().Instance();
+		var stub = new Stubs.IInterfaceGenericProperty();
+		IInterfaceGenericProperty<int> mock = stub;
 		var value = mock.Values;
 
 		Assert.That(value, Is.SameAs(default(List<string>)));
@@ -56,7 +58,8 @@ internal static class InterfaceGenericPropertyTests
 	[Test]
 	public static void MakeUsingGenericTypeWithInit()
 	{
-		var mock = new IInterfaceGenericPropertyGetAndInitMakeExpectations<int>().Instance(null);
+		var stub = new Stubs.IInterfaceGenericPropertyGetAndInit();
+		IInterfaceGenericPropertyGetAndInit<int> mock = stub;
 		var value = mock.Values;
 
 		Assert.That(value, Is.SameAs(default(List<string>)));
@@ -66,11 +69,10 @@ internal static class InterfaceGenericPropertyTests
 	public static void CreateUsingGenericTypeParameter()
 	{
 		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericPropertyCreateExpectations<int>>();
-		expectations.Setups.Data.Gets().ReturnValue(returnValue);
+		var stub = new Stubs.IInterfaceGenericProperty();
+		stub.Data.Get(returnValue);
 
-		var mock = expectations.Instance();
+		IInterfaceGenericProperty<int> mock = stub;
 		var value = mock.Data;
 
 		Assert.That(value, Is.EqualTo(returnValue));
@@ -80,11 +82,10 @@ internal static class InterfaceGenericPropertyTests
 	public static void CreateUsingGenericTypeParameterWithInit()
 	{
 		var returnValue = 3;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfaceGenericPropertyGetAndInitCreateExpectations<int>>();
-		expectations.Setups.Data.Gets().ReturnValue(returnValue);
+		var stub = new Stubs.IInterfaceGenericPropertyGetAndInit();
+		stub.Data.Get(returnValue);
 
-		var mock = expectations.Instance(null);
+		IInterfaceGenericPropertyGetAndInit<int> mock = stub;
 		var value = mock.Data;
 
 		Assert.That(value, Is.EqualTo(returnValue));
@@ -93,7 +94,8 @@ internal static class InterfaceGenericPropertyTests
 	[Test]
 	public static void MakeUsingGenericTypeParameter()
 	{
-		var mock = new IInterfaceGenericPropertyMakeExpectations<int>().Instance();
+		var stub = new Stubs.IInterfaceGenericProperty();
+		IInterfaceGenericProperty<int> mock = stub;
 		var value = mock.Data;
 
 		Assert.That(value, Is.Default);
@@ -102,7 +104,8 @@ internal static class InterfaceGenericPropertyTests
 	[Test]
 	public static void MakeUsingGenericTypeParameterWithInit()
 	{
-		var mock = new IInterfaceGenericPropertyGetAndInitMakeExpectations<int>().Instance(null);
+		var stub = new Stubs.IInterfaceGenericPropertyGetAndInit();
+		IInterfaceGenericPropertyGetAndInit<int> mock = stub;
 		var value = mock.Data;
 
 		Assert.That(value, Is.Default);

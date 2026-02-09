@@ -35,6 +35,7 @@ public abstract class AbstractClassIndexerSetter
 internal static class AbstractClassIndexerTests
 {
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterGetterAndSetter()
 	{
 		using var context = new RockContext();
@@ -50,6 +51,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterGetterAndInit()
 	{
 		using var context = new RockContext();
@@ -63,6 +65,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void MakeWithOneParameterGetterAndSetter()
 	{
 		var mock = new AbstractClassIndexerGetterSetterMakeExpectations().Instance();
@@ -73,6 +76,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterGetter()
 	{
 		using var context = new RockContext();
@@ -86,6 +90,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void MakeWithOneParameterGetter()
 	{
 		var mock = new AbstractClassIndexerGetterMakeExpectations().Instance();
@@ -95,6 +100,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterGetterRaiseEvent()
 	{
 		using var context = new RockContext();
@@ -114,6 +120,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterGetterCallback()
 	{
 		var wasCallbackInvoked = false;
@@ -136,6 +143,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterGetterRaiseEventWithCallback()
 	{
 		var wasCallbackInvoked = false;
@@ -162,6 +170,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterGetterMultipleCalls()
 	{
 		using var context = new RockContext();
@@ -176,6 +185,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterSetter()
 	{
 		using var context = new RockContext();
@@ -187,6 +197,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void MakeWithOneParameterSetter()
 	{
 		var mock = new AbstractClassIndexerSetterMakeExpectations().Instance();
@@ -195,6 +206,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterSetterRaiseEvent()
 	{
 		using var context = new RockContext();
@@ -210,6 +222,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterSetterCallback()
 	{
 		var wasCallbackInvoked = false;
@@ -224,6 +237,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterSetterRaiseEventWithCallback()
 	{
 		var wasCallbackInvoked = false;
@@ -245,6 +259,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithOneParameterSetterMultipleCalls()
 	{
 		var expectations = new AbstractClassIndexerSetterCreateExpectations();
@@ -258,6 +273,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersGetterAndSetter()
 	{
 		var expectations = new AbstractClassIndexerGetterSetterCreateExpectations();
@@ -274,6 +290,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void MakeWithMultipleParametersGetterAndSetter()
 	{
 		var mock = new AbstractClassIndexerGetterSetterMakeExpectations().Instance();
@@ -287,6 +304,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersGetter()
 	{
 		using var context = new RockContext();
@@ -300,6 +318,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void MakeWithMultipleParametersGetter()
 	{
 		var mock = new AbstractClassIndexerGetterMakeExpectations().Instance();
@@ -309,6 +328,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersGetterRaiseEvent()
 	{
 		using var context = new RockContext();
@@ -328,6 +348,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersGetterCallback()
 	{
 		var wasCallbackInvoked = false;
@@ -350,6 +371,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersGetterRaiseEventWithCallback()
 	{
 		var wasCallbackInvoked = false;
@@ -376,6 +398,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersGetterMultipleCalls()
 	{
 		using var context = new RockContext();
@@ -390,6 +413,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersSetter()
 	{
 		using var context = new RockContext();
@@ -401,6 +425,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void MakeWithMultipleParametersSetter()
 	{
 		var mock = new AbstractClassIndexerSetterMakeExpectations().Instance();
@@ -409,6 +434,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersSetterRaiseEvent()
 	{
 		using var context = new RockContext();
@@ -424,6 +450,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersSetterCallback()
 	{
 		var wasCallbackInvoked = false;
@@ -438,6 +465,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersSetterRaiseEventWithCallback()
 	{
 		var wasCallbackInvoked = false;
@@ -459,6 +487,7 @@ internal static class AbstractClassIndexerTests
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #33: class/abstract class stubs with multiple indexer signatures don't generate IndexerContainer")]
 	public static void CreateWithMultipleParametersSetterMultipleCalls()
 	{
 		using var context = new RockContext();

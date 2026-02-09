@@ -1,4 +1,5 @@
 ﻿using NUnit.Framework;
+using KnockOff;
 
 namespace Rocks.Analysis.IntegrationTests.ConstraintTestTypes;
 
@@ -12,16 +13,25 @@ public abstract class BaseForConstraintCase<T>
 #pragma warning restore CA1716 // Identifiers should not match keywords
 }
 
-internal static class ConstraintTests
+[KnockOff<BaseForConstraintCase<string>>]
+internal static partial class ConstraintTests
 {
 	[Test]
 	public static void Create()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<BaseForConstraintCaseCreateExpectations<string>>();
-		expectations.Setups.As<string>();
+		var stub = new Stubs.BaseForConstraintCase();
+		stub.As.Of<string>().Return(() => new TestConstraintCase()).Verifiable();
+		BaseForConstraintCase<string> mock = stub.Object;
 
-		var mock = expectations.Instance();
 		mock.As<string>();
+
+		stub.Verify();
+	}
+
+	// Helper class for the return value
+	private sealed class TestConstraintCase : BaseForConstraintCase<string>
+	{
+		public override BaseForConstraintCase<TTarget> As<TTarget>() =>
+			throw new System.NotImplementedException();
 	}
 }

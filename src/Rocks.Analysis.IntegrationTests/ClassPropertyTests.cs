@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.ClassPropertyTestTypes;
 
@@ -19,16 +20,17 @@ public class ClassProperty
 #pragma warning restore CA1070 // Do not declare event fields as virtual
 }
 
-internal static class ClassPropertyTests
+[KnockOff<ClassProperty>]
+internal static partial class ClassPropertyTests
 {
 	[Test]
 	public static void CreateGet()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.GetData.Gets();
+		var stub = new Stubs.ClassProperty();
+		stub.Strict();
+		stub.GetData.Get(() => default(int)).Verifiable();
 
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		var value = mock.GetData;
 
 		Assert.That(value, Is.Default);
@@ -37,7 +39,8 @@ internal static class ClassPropertyTests
 	[Test]
 	public static void MakeGet()
 	{
-		var mock = new ClassPropertyMakeExpectations().Instance(null);
+		var stub = new Stubs.ClassProperty();
+		var mock = stub.Object;
 		var value = mock.GetData;
 
 		Assert.That(value, Is.Default);
@@ -46,12 +49,15 @@ internal static class ClassPropertyTests
 	[Test]
 	public static void CreateGetWithRaiseEvent()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.GetData.Gets().RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.ClassProperty();
+		stub.GetData.Get(() =>
+		{
+			stub.MyEvent.Raise(stub.Object, EventArgs.Empty);
+			return default(int);
+		});
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		var value = mock.GetData;
 
@@ -66,15 +72,15 @@ internal static class ClassPropertyTests
 	public static void CreateGetWithCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.GetData.Gets().Callback(() =>
+		var stub = new Stubs.ClassProperty();
+		stub.Strict();
+		stub.GetData.Get(() =>
 		{
 			wasCallbackInvoked = true;
 			return 3;
-		});
+		}).Verifiable();
 
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		var value = mock.GetData;
 
 		using (Assert.EnterMultipleScope())
@@ -88,17 +94,16 @@ internal static class ClassPropertyTests
 	public static void CreateGetWithRaiseEventAndCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.GetData.Gets().Callback(() =>
+		var stub = new Stubs.ClassProperty();
+		stub.GetData.Get(() =>
 		{
 			wasCallbackInvoked = true;
+			stub.MyEvent.Raise(stub.Object, EventArgs.Empty);
 			return 3;
-		})
-		.RaiseMyEvent(EventArgs.Empty);
+		});
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		var value = mock.GetData;
 
@@ -113,18 +118,19 @@ internal static class ClassPropertyTests
 	[Test]
 	public static void CreateSet()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.SetData.Sets(Arg.Any<int>());
+		var stub = new Stubs.ClassProperty();
+		stub.Strict();
+		stub.SetData.Set(_ => { }).Verifiable();
 
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		mock.SetData = 1;
 	}
 
 	[Test]
 	public static void MakeSet()
 	{
-		var mock = new ClassPropertyMakeExpectations().Instance(null);
+		var stub = new Stubs.ClassProperty();
+		var mock = stub.Object;
 
 		Assert.That(() => mock.SetData = 1, Throws.Nothing);
 	}
@@ -132,13 +138,14 @@ internal static class ClassPropertyTests
 	[Test]
 	public static void CreateSetWithRaiseEvent()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.SetData.Sets(Arg.Any<int>())
-			.RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.ClassProperty();
+		stub.SetData.Set(_ =>
+		{
+			stub.MyEvent.Raise(stub.Object, EventArgs.Empty);
+		});
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock.SetData = 1;
 
@@ -149,12 +156,11 @@ internal static class ClassPropertyTests
 	public static void CreateSetWithCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.SetData.Sets(Arg.Any<int>())
-			.Callback(_ => wasCallbackInvoked = true);
+		var stub = new Stubs.ClassProperty();
+		stub.Strict();
+		stub.SetData.Set(_ => wasCallbackInvoked = true).Verifiable();
 
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		mock.SetData = 1;
 
 		Assert.That(wasCallbackInvoked, Is.True);
@@ -164,14 +170,15 @@ internal static class ClassPropertyTests
 	public static void CreateSetWithRaiseEventAndCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.SetData.Sets(Arg.Any<int>())
-			.RaiseMyEvent(EventArgs.Empty)
-			.Callback(_ => wasCallbackInvoked = true);
+		var stub = new Stubs.ClassProperty();
+		stub.SetData.Set(_ =>
+		{
+			wasCallbackInvoked = true;
+			stub.MyEvent.Raise(stub.Object, EventArgs.Empty);
+		});
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock.SetData = 1;
 
@@ -185,11 +192,11 @@ internal static class ClassPropertyTests
 	[Test]
 	public static void CreateGetAndInit()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.GetAndInitData.Gets();
+		var stub = new Stubs.ClassProperty();
+		stub.Strict();
+		stub.GetAndInitData.Get(() => default(int)).Verifiable();
 
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		var value = mock.GetAndInitData;
 
 		Assert.That(value, Is.Default);
@@ -198,12 +205,12 @@ internal static class ClassPropertyTests
 	[Test]
 	public static void CreateGetAndSet()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<ClassPropertyCreateExpectations>();
-		expectations.Setups.GetAndSetData.Gets();
-		expectations.Setups.GetAndSetData.Sets(Arg.Any<int>());
+		var stub = new Stubs.ClassProperty();
+		stub.Strict();
+		stub.GetAndSetData.Get(() => default(int)).Verifiable();
+		stub.GetAndSetData.Set(_ => { }).Verifiable();
 
-		var mock = expectations.Instance(null);
+		var mock = stub.Object;
 		var value = mock.GetAndSetData;
 		mock.GetAndSetData = value;
 
@@ -213,7 +220,8 @@ internal static class ClassPropertyTests
 	[Test]
 	public static void MakeGetAndInit()
 	{
-		var mock = new ClassPropertyMakeExpectations().Instance(null);
+		var stub = new Stubs.ClassProperty();
+		var mock = stub.Object;
 		var value = mock.GetAndInitData;
 
 		Assert.That(value, Is.Default);
@@ -222,7 +230,8 @@ internal static class ClassPropertyTests
 	[Test]
 	public static void MakeGetAndSet()
 	{
-		var mock = new ClassPropertyMakeExpectations().Instance(null);
+		var stub = new Stubs.ClassProperty();
+		var mock = stub.Object;
 		var value = mock.GetAndSetData;
 
 		using (Assert.EnterMultipleScope())

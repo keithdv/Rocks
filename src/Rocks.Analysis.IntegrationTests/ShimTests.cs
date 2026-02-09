@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.ShimTestTypes;
 
@@ -13,16 +14,21 @@ public interface IAuditTrail<T>
 	void Perform() { }
 }
 
-internal static class ShimTests
+[KnockOff<IAuditTrail<string>>]
+internal static partial class ShimTests
 {
 	[Test]
 	public static void Create()
 	{
-		using var repository = new RockContext();
-		var expectations = repository.Create<IAuditTrailCreateExpectations<string>>();
+		var stub = new Stubs.IAuditTrail();
+		stub.Strict = true;
+		stub.Perform.Call(() => { }).Verifiable();
+		stub.Work.Call(() => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		IAuditTrail<string> mock = stub;
 		mock.Perform();
 		mock.Work();
+
+		stub.Verify();
 	}
 }

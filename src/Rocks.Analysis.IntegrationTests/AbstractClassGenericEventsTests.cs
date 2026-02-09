@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.AbstractClassGenericEventsTestTypes;
 
@@ -14,28 +15,32 @@ public abstract class AbstractClassGenericEvents<T>
 	public abstract event EventHandler<T> MyEvent;
 }
 
-internal static class AbstractClassGenericEventsTests
+[KnockOff<AbstractClassGenericEvents<AbstractClassEventArgs>>]
+internal static partial class AbstractClassGenericEventsTests
 {
 	[Test]
 	public static void CreateUsingGenericType()
 	{
-		var returnValue = new List<string>();
-		using var context = new RockContext();
-		var expectations = context.Create<AbstractClassGenericEventsCreateExpectations<AbstractClassEventArgs>>();
-		expectations.Setups.Foo().AddRaiseEvent(new("MyEvent", new AbstractClassEventArgs()));
+		var stub = new Stubs.AbstractClassGenericEvents();
+		stub.Foo.Call(() =>
+		{
+			stub.MyEvent.Raise(stub.Object, new AbstractClassEventArgs());
+		}).Verifiable();
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
+		var mock = stub.Object;
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock.Foo();
 
 		Assert.That(wasEventRaised, Is.True);
+		stub.Verify();
 	}
 
 	[Test]
 	public static void MakeUsingGenericType()
 	{
-		var mock = new AbstractClassGenericEventsMakeExpectations<AbstractClassEventArgs>().Instance();
+		var stub = new Stubs.AbstractClassGenericEvents();
+		var mock = stub.Object;
 		mock.Foo();
 	}
 }

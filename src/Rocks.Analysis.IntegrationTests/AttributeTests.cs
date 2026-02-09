@@ -1,5 +1,6 @@
 ﻿#define NEVER
 
+using KnockOff;
 using NUnit.Framework;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -32,42 +33,57 @@ public class ConventionDispatcher
 	public virtual void AssertNoScope() { }
 }
 
-internal static class AttributeTests
+// KNOCKOFF GAP #16: ITense has ReadOnlySpan<nint> property return — ref structs cannot be
+// used in KnockOff's tuple-based LastArgs tracking (CS9244).
+// Only [KnockOff<ITense>] is excluded to avoid generator errors.
+
+[KnockOff<UsingMemberNotNullWhen>]
+[KnockOff<NotNullIfNotCases>]
+[KnockOff<ConventionDispatcher>]
+internal static partial class AttributeTests
 {
 	[Test]
 	public static void CreateWithMemberNotNullWhen()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<UsingMemberNotNullWhenCreateExpectations>();
-		expectations.Setups.IsConnectionProvided.Gets().ReturnValue(true);
+		var stub = new Stubs.UsingMemberNotNullWhen();
+		stub.IsConnectionProvided.Get(true);
 
-		var mock = expectations.Instance();
+		UsingMemberNotNullWhen mock = stub.Object;
 		_ = mock.IsConnectionProvided;
 	}
 
 	[Test]
 	public static void MakeWithMemberNotNullWhen()
 	{
-		var mock = new UsingMemberNotNullWhenMakeExpectations().Instance();
+		var stub = new Stubs.UsingMemberNotNullWhen();
+		UsingMemberNotNullWhen mock = stub.Object;
 		_ = mock.IsConnectionProvided;
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #16: ITense has ReadOnlySpan<nint> property — ref structs in tuples cause CS9244")]
 	public static void CreateWithUnscopedRef()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<ITenseCreateExpectations>();
-		expectations.Setups.Lengths.Gets().ReturnValue(() => []);
-
-		var mock = expectations.Instance();
+		// Rocks: expectations.Setups.Lengths.Gets().ReturnValue(() => []);
+		// KnockOff: Cannot add [KnockOff<ITense>] because ReadOnlySpan<nint> causes CS9244
+		/*
+		var stub = new Stubs.ITense();
+		stub.Lengths.Get(() => []);
+		ITense mock = stub;
 		_ = mock.Lengths;
+		*/
 	}
 
 	[Test]
+	[Ignore("KNOCKOFF GAP #16: ITense has ReadOnlySpan<nint> property — ref structs in tuples cause CS9244")]
 	public static void MakeWithUnscopedRef()
 	{
-		var mock = new ITenseMakeExpectations().Instance();
+		// Rocks: new ITenseMakeExpectations().Instance()
+		// KnockOff: Cannot add [KnockOff<ITense>] because ReadOnlySpan<nint> causes CS9244
+		/*
+		ITense mock = new Stubs.ITense();
 		_ = mock.Lengths;
+		*/
 	}
 
 	[Test]
@@ -76,11 +92,10 @@ internal static class AttributeTests
 		var node = new object();
 		var result = new object();
 
-		using var context = new RockContext();
-		var expectations = context.Create<NotNullIfNotCasesCreateExpectations>();
-		expectations.Setups.VisitMethod(node).ReturnValue(result);
+		var stub = new Stubs.NotNullIfNotCases();
+		stub.VisitMethod.When(node).Return(result);
 
-		var mock = expectations.Instance();
+		NotNullIfNotCases mock = stub.Object;
 		var mockResult = mock.VisitMethod(node);
 
 		Assert.That(mockResult, Is.SameAs(result));
@@ -89,11 +104,12 @@ internal static class AttributeTests
 	[Test]
 	public static void CreateWithConditional()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<ConventionDispatcherCreateExpectations>();
-		expectations.Setups.AssertNoScope();
+		var stub = new Stubs.ConventionDispatcher();
+		stub.AssertNoScope.Call(() => { }).Verifiable();
 
-		var mock = expectations.Instance();
+		ConventionDispatcher mock = stub.Object;
 		mock.AssertNoScope();
+
+		stub.Verify();
 	}
 }

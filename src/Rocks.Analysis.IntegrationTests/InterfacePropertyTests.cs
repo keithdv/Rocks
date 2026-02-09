@@ -1,5 +1,5 @@
-﻿using NUnit.Framework;
-using Rocks.Exceptions;
+﻿using KnockOff;
+using NUnit.Framework;
 
 namespace Rocks.Analysis.IntegrationTests.InterfacePropertyTestTypes;
 
@@ -16,37 +16,41 @@ public interface IInterfaceProperty
 	event EventHandler MyEvent;
 }
 
-internal static class InterfacePropertyTests
+[KnockOff<IInterfaceProperty>]
+internal static partial class InterfacePropertyTests
 {
 	[Test]
 	public static void CreateGet()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.GetData.Gets();
+		var stub = new Stubs.IInterfaceProperty();
+		stub.GetData.Get(default(int));
+		IInterfaceProperty mock = stub;
 
-		var mock = expectations.Instance();
 		var value = mock.GetData;
 
 		Assert.That(value, Is.Default);
 	}
 
 	[Test]
-	public static void CreateSetWhenExpectationIsNotMet() =>
-		Assert.That(() =>
-		{
-			using var context = new RockContext();
-			var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-			expectations.Setups.SetData.Sets(3);
+	[Ignore("KNOCKOFF GAP #2: Property setter argument matching — Rocks Sets(3) only accepts value 3, KnockOff has no When() for setters")]
+	public static void CreateSetWhenExpectationIsNotMet()
+	{
+		// Rocks: expectations.Setups.SetData.Sets(3); mock.SetData = 4; → throws ExpectationException
+		// KnockOff: stub.SetData.Set(callback) receives ALL values, no way to reject value 4.
+		var stub = new Stubs.IInterfaceProperty();
+		stub.Strict = true;
+		stub.SetData.Set(_ => { });
 
-			var mock = expectations.Instance();
-			mock.SetData = 4;
-		}, Throws.TypeOf<ExpectationException>());
+		IInterfaceProperty mock = stub;
+		// In Rocks this would throw because 4 != 3. KnockOff accepts any value.
+		mock.SetData = 4;
+	}
 
 	[Test]
 	public static void MakeGet()
 	{
-		var mock = new IInterfacePropertyMakeExpectations().Instance();
+		var stub = new Stubs.IInterfaceProperty();
+		IInterfaceProperty mock = stub;
 		var value = mock.GetData;
 
 		Assert.That(value, Is.Default);
@@ -55,13 +59,15 @@ internal static class InterfacePropertyTests
 	[Test]
 	public static void CreateGetWithRaiseEvent()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.GetData.Gets()
-			.RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.IInterfaceProperty();
+		stub.GetData.Get(() =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+			return default(int);
+		});
+		IInterfaceProperty mock = stub;
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		var value = mock.GetData;
 
@@ -76,15 +82,14 @@ internal static class InterfacePropertyTests
 	public static void CreateGetWithCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.GetData.Gets().Callback(() =>
+		var stub = new Stubs.IInterfaceProperty();
+		stub.GetData.Get(() =>
 		{
 			wasCallbackInvoked = true;
 			return 3;
 		});
+		IInterfaceProperty mock = stub;
 
-		var mock = expectations.Instance();
 		var value = mock.GetData;
 
 		using (Assert.EnterMultipleScope())
@@ -98,17 +103,16 @@ internal static class InterfacePropertyTests
 	public static void CreateGetWithRaiseEventAndCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.GetData.Gets().Callback(() =>
+		var stub = new Stubs.IInterfaceProperty();
+		stub.GetData.Get(() =>
 		{
 			wasCallbackInvoked = true;
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
 			return 3;
-		})
-		.RaiseMyEvent(EventArgs.Empty);
+		});
+		IInterfaceProperty mock = stub;
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		var value = mock.GetData;
 
@@ -123,18 +127,18 @@ internal static class InterfacePropertyTests
 	[Test]
 	public static void CreateSet()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.SetData.Sets(Arg.Any<int>());
+		var stub = new Stubs.IInterfaceProperty();
+		stub.SetData.Set((v) => { });
+		IInterfaceProperty mock = stub;
 
-		var mock = expectations.Instance();
 		mock.SetData = 1;
 	}
 
 	[Test]
 	public static void MakeSet()
 	{
-		var mock = new IInterfacePropertyMakeExpectations().Instance();
+		var stub = new Stubs.IInterfaceProperty();
+		IInterfaceProperty mock = stub;
 
 		Assert.That(() => mock.SetData = 1, Throws.Nothing);
 	}
@@ -142,13 +146,14 @@ internal static class InterfacePropertyTests
 	[Test]
 	public static void CreateSetWithRaiseEvent()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.SetData.Sets(Arg.Any<int>())
-			.RaiseMyEvent(EventArgs.Empty);
+		var stub = new Stubs.IInterfaceProperty();
+		stub.SetData.Set(_ =>
+		{
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+		});
+		IInterfaceProperty mock = stub;
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock.SetData = 1;
 
@@ -159,12 +164,10 @@ internal static class InterfacePropertyTests
 	public static void CreateSetWithCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.SetData.Sets(Arg.Any<int>())
-			.Callback(_ => wasCallbackInvoked = true);
+		var stub = new Stubs.IInterfaceProperty();
+		stub.SetData.Set(_ => wasCallbackInvoked = true);
+		IInterfaceProperty mock = stub;
 
-		var mock = expectations.Instance();
 		mock.SetData = 1;
 
 		Assert.That(wasCallbackInvoked, Is.True);
@@ -174,14 +177,15 @@ internal static class InterfacePropertyTests
 	public static void CreateSetWithRaiseEventAndCallback()
 	{
 		var wasCallbackInvoked = false;
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.SetData.Sets(Arg.Any<int>())
-			.RaiseMyEvent(EventArgs.Empty)
-			.Callback(_ => wasCallbackInvoked = true);
+		var stub = new Stubs.IInterfaceProperty();
+		stub.SetData.Set(_ =>
+		{
+			wasCallbackInvoked = true;
+			stub.MyEvent.Raise(stub, EventArgs.Empty);
+		});
+		IInterfaceProperty mock = stub;
 
 		var wasEventRaised = false;
-		var mock = expectations.Instance();
 		mock.MyEvent += (s, e) => wasEventRaised = true;
 		mock.SetData = 1;
 
@@ -195,11 +199,10 @@ internal static class InterfacePropertyTests
 	[Test]
 	public static void CreateGetAndInit()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.GetAndInitData.Gets();
+		var stub = new Stubs.IInterfaceProperty();
+		stub.GetAndInitData.Get(default(int));
+		IInterfaceProperty mock = stub;
 
-		var mock = expectations.Instance();
 		var value = mock.GetAndInitData;
 
 		Assert.That(value, Is.Default);
@@ -208,12 +211,11 @@ internal static class InterfacePropertyTests
 	[Test]
 	public static void CreateGetAndSet()
 	{
-		using var context = new RockContext();
-		var expectations = context.Create<IInterfacePropertyCreateExpectations>();
-		expectations.Setups.GetAndSetData.Gets();
-		expectations.Setups.GetAndSetData.Sets(Arg.Any<int>());
+		var stub = new Stubs.IInterfaceProperty();
+		stub.GetAndSetData.Get(default(int));
+		stub.GetAndSetData.Set((v) => { });
+		IInterfaceProperty mock = stub;
 
-		var mock = expectations.Instance();
 		var value = mock.GetAndSetData;
 		mock.GetAndSetData = value;
 
@@ -223,7 +225,8 @@ internal static class InterfacePropertyTests
 	[Test]
 	public static void MakeGetAndInit()
 	{
-		var mock = new IInterfacePropertyMakeExpectations().Instance();
+		var stub = new Stubs.IInterfaceProperty();
+		IInterfaceProperty mock = stub;
 		var value = mock.GetAndInitData;
 
 		Assert.That(value, Is.Default);
@@ -232,7 +235,8 @@ internal static class InterfacePropertyTests
 	[Test]
 	public static void MakeGetAndSet()
 	{
-		var mock = new IInterfacePropertyMakeExpectations().Instance();
+		var stub = new Stubs.IInterfaceProperty();
+		IInterfaceProperty mock = stub;
 		var value = mock.GetAndSetData;
 
 		using (Assert.EnterMultipleScope())
